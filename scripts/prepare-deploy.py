@@ -50,8 +50,8 @@ def real_pages():
 
 
 def build_sitemap(base):
-    articles, projects = read_json("articles.json", []), read_json("projects.json", [])
-    entries = [(f"{base}/", []), (f"{base}/projects.html", []), (f"{base}/portfolio.html", []), (f"{base}/about.html", [])]
+    articles = read_json("articles.json", [])
+    entries = [(f"{base}/", [])]
     for a in articles:
         slug = a.get("slug")
         if a.get("status") != "published" or not slug or not (ROOT / "articles" / f"{slug}.html").exists():
@@ -63,10 +63,6 @@ def build_sitemap(base):
             entries += [(th, alts), (en, alts)]
         else:
             entries.append((th, []))
-    for p in projects:
-        slug = p.get("slug")
-        if slug and (ROOT / "projects" / f"{slug}.html").exists():
-            entries.append((f"{base}/projects/{slug}.html", []))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for loc, alts in entries:

@@ -32,7 +32,7 @@ SKIP_DIRS = {".git", "node_modules", "img-src", "scripts", "_prototype"}
 PLACEHOLDER = re.compile(r"\[[^\[\]\n]{1,100}\]")
 EXTERNAL = ("http:", "https:", "mailto:", "tel:", "javascript:", "data:", "//")
 # ids created by main.js, so they are not in the HTML
-DYNAMIC_ID = re.compile(r"^(sec-\d+|chem|bio|all)$")
+DYNAMIC_ID = re.compile(r"^(sec-\d+|all|medicine|biotech|bioinformatics|ai|notes)$")   # TOC ids made by JS, and index.html#<category> (the category filter)
 
 
 class Page(HTMLParser):
@@ -98,8 +98,8 @@ def main():
     def load(name):
         f = ROOT / "data" / name
         return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
-    articles, projects, site = load("articles.json") or [], load("projects.json") or [], load("site.json") or {}
-    certificates = load("certificates.json") or []
+    articles, site = load("articles.json") or [], load("site.json") or {}
+    projects = []                       # the projects page is gone (archive/); projects/*.html are redirects to the home page
     json_slugs["articles"] = {a.get("slug") for a in articles}
     json_slugs["projects"] = {p.get("slug") for p in projects}
 
@@ -159,30 +159,9 @@ def main():
             for key in ("caption", "credit", "alt"):
                 if PLACEHOLDER.search(str(cv.get(key) or "")):
                     cover_empty.append(f"data/articles.json  {slug}.covers[{n}].{key} = {cv[key]!r}  (still a [ ] placeholder)")
-    for p in projects:
-        slug = p.get("slug")
-        if not (ROOT / "projects" / f"{slug}.html").exists():
-            data_problems.append(f"projects.json: \"{slug}\" has no projects/{slug}.html (its card would 404)")
-        thumb = p.get("thumb") or ""
-        if re.search(r"\.(png|jpe?g|webp|gif|svg)$", thumb, re.I) and not thumb.startswith(("http", "//")) and not (ROOT / thumb).exists():
-            data_problems.append(f"projects.json: \"{slug}\" thumb not found: {thumb}")
     for f in (ROOT / "articles").glob("*.html"):
         if not f.name.startswith("_template") and f.stem not in json_slugs["articles"]:
             data_problems.append(f"articles/{f.name} is not listed in data/articles.json (it will not appear in the lists or search)")
-    for f in (ROOT / "projects").glob("*.html"):
-        if not f.name.startswith("_template") and f.stem not in json_slugs["projects"]:
-            data_problems.append(f"projects/{f.name} is not listed in data/projects.json")
-    for n, ct in enumerate(certificates, 1):
-        img = (ct.get("image") or "").strip()
-        if img and not img.startswith(("http", "//")) and not (ROOT / "assets" / "img" / "certificates" / img).exists():
-            data_problems.append(f"certificates.json: #{n} image not found in assets/img/certificates/: {img}")
-        if img and not (ct.get("title") or ct.get("alt")):
-            data_problems.append(f"certificates.json: #{n} has an image but no title (the picture needs an alt text)")
-        for key, label in (("title", "[ชื่อรายการ ปี]"), ("year", "[ชื่อรายการ ปี]"), ("image", "[เกียรติบัตร " + str(n) + "]")):
-            if not str(ct.get(key) or "").strip():
-                cover_empty.append(f"data/certificates.json  #{n}.{key} is empty  -> shows {label}")
-    if site.get("photo") and not (ROOT / "assets" / "img" / "profile" / site["photo"]).exists():
-        data_problems.append(f"site.json: photo not found in assets/img/profile/: {site['photo']}")
     for path, pg in pages.items():
         for slot, fname, line in pg.files:
             if fname and not (ROOT / "assets" / "img" / slot / fname).exists():
@@ -221,13 +200,9 @@ def main():
         for text, line in pg.texts:
             leftovers.setdefault(rel(path), []).append((line, text))
     empty = list(cover_empty)
-    for key, label in (("email", "[อีเมล]"), ("github", "[ลิงก์ GitHub]"), ("photo", "[รูปโปรไฟล์]"), ("url", "[URL เว็บ] ใน sitemap/robots")):
+    for key, label in (("url", "[URL เว็บ] ใน sitemap/robots"),):
         if not site.get(key):
             empty.append(f"data/site.json  \"{key}\" is empty  -> shows {label}")
-    for p in projects:
-        for key, label in (("url", "[ลิงก์เว็บจริง]"), ("github", "[ลิงก์ GitHub]")):
-            if not p.get(key):
-                empty.append(f"data/projects.json  {p.get('slug')}.{key} is empty  -> shows {label}")
 
     def section(title, rows, none="none"):
         print(f"\n== {title} ({len(rows)}) ==")

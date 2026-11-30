@@ -64,7 +64,6 @@
 <link rel="preload" href="../data/i18n.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="../data/site.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="../data/articles.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="../data/projects.json" as="fetch" crossorigin="anonymous">
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="stylesheet" href="../assets/css/interactive.css">
 <link rel="stylesheet" href="../assets/css/covers.css">
@@ -79,10 +78,12 @@
 <div class="container">
 <a class="logo" href="../index.html" aria-label="The Picture หน้าแรก" data-i18n-aria="aria.home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">THE PICTURE</span></a>
 <nav class="main-nav" id="main-nav" aria-label="เมนูหลัก" data-i18n-aria="aria.mainNav">
-<a href="../index.html" aria-current="page" data-i18n="nav.articles">บทความ</a>
-<a href="../projects.html" data-i18n="nav.projects">โปรเจกต์</a>
-<a href="../portfolio.html" data-i18n="nav.portfolio">พอร์ตโฟลิโอ</a>
-<a href="../about.html" data-i18n="nav.about">เกี่ยวกับฉัน</a>
+<a href="../index.html" data-nav-cat="all" data-i18n="cat.all">ทั้งหมด</a>
+<a href="../index.html#medicine" data-nav-cat="medicine" data-i18n="cat.medicine">Medicine</a>
+<a href="../index.html#biotech" data-nav-cat="biotech" data-i18n="cat.biotech">Biotech</a>
+<a href="../index.html#bioinformatics" data-nav-cat="bioinformatics" data-i18n="cat.bioinformatics">Bioinformatics</a>
+<a href="../index.html#ai" data-nav-cat="ai" data-i18n="cat.ai">AI &amp; Tech</a>
+<a href="../index.html#notes" data-nav-cat="notes" data-i18n="cat.notes">Study Notes</a>
 </nav>
 <div class="header-tools">
 <div class="lang-switch" role="group" aria-label="ภาษา" data-i18n-aria="aria.language"><button type="button" data-lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>

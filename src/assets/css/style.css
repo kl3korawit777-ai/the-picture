@@ -130,7 +130,7 @@ p { margin: 0; }
 /* ---------- chips & labels ---------- */
 .chip-row { border-bottom: 1px solid var(--line); }
 .chip-row .container { padding-block: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip-row-inline { border-bottom: 0; margin-bottom: 8px; }                    /* the home page: the chips sit above the list of latest articles, inside the page column */
+.chip-row-inline { border-bottom: 0; margin-bottom: 8px; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 96px); }                    /* the home page: the chips sit above the list of latest articles, inside the page column */
 .chip-row-inline > .container { padding-left: 0; padding-right: 0; }
 .chip { border: 0; padding: 7px 15px; border-radius: 999px; background: #F3F4F6; font-size: 14px; font-weight: 500; color: var(--ink); min-height: 36px; }
 .chip:hover { background: #E9EAED; color: var(--ink); }

@@ -46,14 +46,9 @@
   }
   /* start every download at once instead of one after another (i18n -> data): the page waits for the slowest, not the sum */
   loadData('site', true);
-  if (document.querySelector('[data-certificates]')) loadData('certificates');
-  if (document.querySelector('[data-award-list]')) loadData('awards', true);
-  if (document.querySelector('[data-gallery]')) loadData('gallery');
-  if (document.querySelector('[data-activities]')) loadData('activities');
   if (document.querySelector('.term[data-term]')) loadData('glossary');       /* article components (glossary.js, mechanism.js) */
   if (document.querySelector('[data-mech]')) loadData('mechanism', true);
   if (document.getElementById('latest-list') || articleSlug || document.querySelector('.search-layer')) loadData('articles');
-  if (document.getElementById('proj-grid') || root.getAttribute('data-project') || document.querySelector('.search-layer')) loadData('projects');
 
   /* everything else waits for the interface text */
   Promise.resolve().then(function () { return fetch(base + 'data/i18n.json'); })
@@ -230,6 +225,12 @@
         menuBtn.setAttribute('aria-expanded', 'false');
         if (nav.contains(document.activeElement)) menuBtn.focus();
       });
+      /* a category link on the same page only changes the #: close the menu so the filtered list shows */
+      nav.addEventListener('click', function (e) {
+        if (!e.target.closest('a') || !nav.classList.contains('is-open')) return;
+        nav.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
     }
 
     /* ---------- filters (chips → items) ---------- */
@@ -291,6 +292,31 @@
         });
       });
     });
+
+    /* ---------- category menu: index.html#<category> filters the article list (data-hash above); the menu shows where you are ---------- */
+    function markNav(cat) {
+      document.querySelectorAll('.main-nav [data-nav-cat]').forEach(function (a) {
+        if (a.getAttribute('data-nav-cat') === cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+    }
+    var latestFilter = document.querySelector('[data-filter-group="latest-list"]');
+    if (latestFilter) {
+      var navFromHash = function (scroll) {
+        var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+        var known = h && Array.prototype.some.call(latestFilter.querySelectorAll('[data-filter]'), function (b) { return b.getAttribute('data-filter') === h; });
+        markNav(known ? h : 'all');
+        if (known && scroll) {
+          var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          requestAnimationFrame(function () { latestFilter.scrollIntoView({ behavior: slow ? 'auto' : 'smooth', block: 'start' }); });
+        }
+      };
+      navFromHash(true);
+      window.addEventListener('hashchange', function () { navFromHash(true); });
+      latestFilter.addEventListener('click', function (e) {           /* a chip was pressed: follow it in the menu */
+        var b = e.target.closest('[data-filter]');
+        if (b) markNav(b.getAttribute('aria-pressed') === 'true' ? b.getAttribute('data-filter') : 'all');
+      });
+    }
 
     /* ---------- copy & share ---------- */
     function copyText(text, okMsg) {
@@ -375,7 +401,7 @@
       Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
     }
 
-    /* ---------- data: data/articles.json and data/projects.json ---------- */
+    /* ---------- data: data/articles.json ---------- */
     function findArticle(list, slug) {
       return list.filter(function (p) { return p && p.slug === slug; })[0];
     }
@@ -456,140 +482,6 @@
         } else { slot.appendChild(im); }
       });
     }
-    /* ---------- certificates: data/certificates.json -> cards; certificates.js turns 4 or more into the moving strip ---------- */
-    /* year is a Gregorian year in the JSON; shown as พ.ศ. in Thai and ค.ศ. in English (anything that is not a 4-digit year is shown as written) */
-    function yearBi(el, y) {
-      var s = String(y == null ? '' : y).trim();
-      if (!s) return null;
-      if (/^\d{4}$/.test(s)) return bi(el, String(+s + (+tr('th', 'date.yearOffset') || 0)), String(+s + (+tr('en', 'date.yearOffset') || 0)));
-      el.textContent = s;
-      return el;
-    }
-    function renderCertificates(list) {
-      var host = document.querySelector('[data-certificates]');
-      host.textContent = '';
-      host.className = 'cert-grid';
-      var n = 0;
-      list.forEach(function (c) {
-        if (!c) return;
-        n++;
-        var fig = mk('figure', 'cert');
-        var ph = mk('div', 'ph');
-        ph.setAttribute('data-slot', 'certificates');
-        ph.setAttribute('data-zoomable', '');
-        ph.setAttribute('data-zoom-group', 'certificates');
-        ph.setAttribute('data-file', String(c.image || '').trim());
-        if (c.alt || c.title) ph.setAttribute('data-alt', c.alt || c.title);
-        ph.appendChild(bk(mk('span'), 'cert.placeholder', { n: n }));          /* the [ ] slot until there is a picture */
-        fig.appendChild(ph);
-        var cap = mk('figcaption');
-        if (c.title) cap.appendChild(bi(mk('span', 'cert-title'), c.title, c.title_en || ''));
-        var yr = yearBi(mk('span', 'cert-year'), c.year);
-        if (yr) cap.appendChild(yr);
-        if (!cap.firstChild) cap.appendChild(bk(mk('span', 'cert-title'), 'cert.caption'));
-        fig.appendChild(cap);
-        host.appendChild(fig);
-      });
-      initSlots(host);
-      /* fewer than 4: it stays a plain grid. 4 or more: the strip (if certificates.js is loaded) */
-      if (TP.certs) TP.certs.enhance(host);
-    }
-
-    /* ---------- awards.json (stats + award list), activities.json, and the about page lists from site.json ---------- */
-    function refilter() { document.dispatchEvent(new CustomEvent('tp:refilter')); }
-    function whenBi(el, o) {                                  /* a 4-digit year is Gregorian in the JSON (shown as พ.ศ. in Thai); anything else is shown as written */
-      var w = String(o.when == null ? '' : o.when).trim();
-      if (/^\d{4}$/.test(w)) return yearBi(el, w);
-      return bi(el, w, o.when_en || '');
-    }
-    function renderAwards(d) {
-      var stats = document.querySelector('[data-stats]'), list = document.querySelector('[data-award-list]');
-      if (stats) {
-        stats.textContent = '';
-        (d.stats || []).forEach(function (x) {
-          var b = mk('div', 'stat');
-          b.appendChild(bi(mk('span', 'big'), x.big || '', x.big_en || ''));
-          b.appendChild(bi(mk('span', 'what'), x.what || '', x.what_en || ''));
-          stats.appendChild(b);
-        });
-      }
-      if (list) {
-        list.textContent = '';
-        (d.items || []).forEach(function (x) {
-          var li = mk('li');
-          if (x.cat) li.setAttribute('data-cat', x.cat);
-          li.appendChild(whenBi(mk('span', 'when'), x));
-          var what = mk('span', 'what');
-          what.appendChild(bi(mk('span', 'title'), x.title || '', x.title_en || ''));
-          if (x.sub) what.appendChild(bi(mk('span', 'sub'), x.sub, x.sub_en || ''));
-          li.appendChild(what);
-          list.appendChild(li);
-        });
-      }
-      refilter();
-    }
-    function renderActivities(list) {
-      var host = document.querySelector('[data-activities]');
-      if (!host) return;
-      host.textContent = '';
-      list.forEach(function (x) {
-        if (!x) return;
-        var card = mk('article', 'exp-card');
-        if (x.cat) card.setAttribute('data-cat', x.cat);
-        var ph = mk('div', 'ph');
-        ph.setAttribute('data-slot', 'activities');
-        ph.setAttribute('data-file', String(x.image || '').trim());
-        if (x.alt) ph.setAttribute('data-alt', x.alt);
-        ph.appendChild(bk(mk('span'), 'act.placeholder'));                  /* the [ ] slot until there is a picture */
-        card.appendChild(ph);
-        var body = mk('div', 'body');
-        if (x.kicker) { var k = mk('span', 'kicker'); k.textContent = x.kicker; body.appendChild(k); }
-        body.appendChild(bi(mk('h3'), x.title || '', x.title_en || ''));
-        if (x.text) body.appendChild(bi(mk('p'), x.text, x.text_en || ''));
-        card.appendChild(body);
-        host.appendChild(card);
-      });
-      initSlots(host);
-      refilter();
-    }
-    /* portfolio picture slider (next to the name): content/data/gallery.json -> the same slider as the article covers, in a portrait frame */
-    function renderGallery(list) {
-      var host = document.querySelector('[data-gallery]');
-      if (!host) return;
-      var clean = function (v) { v = String(v || '').trim(); return /^[-–—.]$/.test(v) ? '' : v; };       /* "-" typed only to satisfy a required CMS field = empty */
-      var items = list.filter(function (c) { return c && String(c.image || '').trim(); }).map(function (c) {
-        return { type: 'image', src: 'assets/img/gallery/' + String(c.image).trim(), alt: c.alt, caption: clean(c.caption), credit: clean(c.credit), alt_en: c.alt_en, caption_en: clean(c.caption_en), credit_en: clean(c.credit_en) };
-      });
-      host.textContent = '';
-      if (!items.length || !TP.covers) { host.appendChild(bk(mk('div', 'ph'), 'gallery.placeholder')); return; }       /* no pictures yet: the [ ] slot */
-      TP.covers.mount(host, items, { portrait: true, captionEl: document.querySelector('[data-gallery-cap]') });
-    }
-    function renderAbout(s) {
-      var ints = document.querySelector('[data-interests]');
-      if (ints) { ints.textContent = ''; (s.interests || []).forEach(function (w) { var e = mk('span'); e.textContent = w; ints.appendChild(e); }); }
-      var tools = document.querySelector('[data-tools]');
-      if (tools) { tools.textContent = ''; (s.tools || []).forEach(function (w) { var e = mk('div'); e.textContent = w; tools.appendChild(e); }); }
-      var path = document.querySelector('[data-path]');
-      if (path) {
-        path.textContent = '';
-        var steps = s.path || [];
-        steps.forEach(function (x, i) {
-          var li = mk('li', x.state || '');
-          var rail = mk('span', 'rail');
-          rail.appendChild(mk('span', 'dot'));
-          if (i < steps.length - 1) rail.appendChild(mk('span', 'line'));
-          li.appendChild(rail);
-          var step = mk('span', 'step');
-          if (i === steps.length - 1) step.style.paddingBottom = '0';
-          step.appendChild(bi(mk('span', 'stage'), x.stage || '', x.stage_en || ''));
-          step.appendChild(bi(mk('span', 'title'), x.title || '', x.title_en || ''));
-          if (x.sub) step.appendChild(bi(mk('span', 'sub'), x.sub, x.sub_en || ''));
-          li.appendChild(step);
-          path.appendChild(li);
-        });
-      }
-    }
-
     /* printing: make sure lazy images are loaded before the browser lays out the pages */
     window.addEventListener('beforeprint', function () {
       document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
@@ -729,118 +621,9 @@
       applySite(siteCache);
     }
 
-    function renderProjects(list) {
-      var grid = document.getElementById('proj-grid');
-      var empty = document.querySelector('#project-grid .empty');
-      grid.textContent = '';
-      var shown = 0;
-      list.forEach(function (p) {
-        if (!p || !p.slug || !p.name) return;
-        shown++;
-        var gh = safeUrl(p.github);
-        var card = mk('div', 'proj-card');
-        card.id = p.slug;
-        card.setAttribute('data-cat', (p.types || []).join(' '));
-
-        var thumb = mk('div', 'proj-thumb'); thumb.setAttribute('aria-hidden', 'true');
-        if (/\.(png|jpe?g|webp|gif|svg)$/i.test(p.thumb || '')) { var im = mk('img'); im.src = resolveUrl(p.thumb); im.alt = ''; thumb.appendChild(im); }
-        else thumb.textContent = p.thumb || p.name.charAt(0).toUpperCase();
-        card.appendChild(thumb);
-
-        var body = mk('div', 'proj-body');
-        var name = mk('span', 'name');
-        var a = mk('a', null, p.name); a.href = base + 'projects/' + p.slug + '.html';
-        name.appendChild(a);
-        body.appendChild(name);
-        body.appendChild(bi(mk('span', 'desc'), p.desc_th || '', p.desc_en || ''));
-
-        var tags = mk('span', 'tags');
-        (p.types || []).forEach(function (ty) { tags.appendChild(labelBi(mk('span', 'tag'), 'type', ty)); });
-        (p.tags || []).forEach(function (tg) { tags.appendChild(mk('span', 'tag', tg)); });
-        body.appendChild(tags);
-
-        /* status from Project Hub (scripts/hub-sync.mjs), shown above the name */
-        if (p.status && has('proj.status.' + p.status)) body.insertBefore(labelBi(mk('span', 'proj-status is-' + p.status), 'proj.status', p.status), name);
-
-        var links = mk('span', 'proj-links');
-        var web = safeUrl(p.url);
-        if (web) {
-          var w = bk(mk('a', 'proj-web'), 'proj.openShort');
-          w.href = resolveUrl(web);
-          if (isExternal(web)) { w.target = '_blank'; w.rel = 'noopener'; }
-          links.appendChild(w);
-        }
-        if (gh) {
-          var g = bk(mk('a', 'proj-gh'), 'proj.github');
-          g.href = resolveUrl(gh);
-          if (isExternal(gh)) { g.target = '_blank'; g.rel = 'noopener'; }
-          links.appendChild(g);
-        }
-        if (links.firstChild) body.appendChild(links);
-        card.appendChild(body);
-        grid.appendChild(card);
-      });
-      if (empty) empty.hidden = shown > 0;
-    }
-
     if (document.getElementById('latest-list')) {
       loadData('articles').then(function (l) { renderHome(publishedPosts(l)); }).catch(showError);
     }
-    if (document.getElementById('proj-grid')) {
-      loadData('projects').then(renderProjects).catch(showError);
-    }
-    if (document.querySelector('[data-certificates]')) {
-      loadData('certificates').then(renderCertificates).catch(showError);
-    }
-    if (document.querySelector('[data-gallery]')) loadData('gallery').then(renderGallery).catch(showError);
-    if (document.querySelector('[data-award-list]')) loadData('awards', true).then(renderAwards).catch(showError);
-    if (document.querySelector('[data-activities]')) loadData('activities').then(renderActivities).catch(showError);
-
-    /* ---------- project page: header and links come from projects.json (matched by data-project) ---------- */
-    function projectLinks(box, p, showSoon) {
-      box.textContent = '';
-      function add(url, cls, key, soonKey) {
-        url = safeUrl(url);
-        if (url) {
-          var a = bk(mk('a', 'btn ' + cls), key);
-          a.href = resolveUrl(url);
-          if (isExternal(url)) { a.target = '_blank'; a.rel = 'noopener'; }
-          box.appendChild(a);
-        } else if (showSoon) {
-          box.appendChild(bk(mk('span', 'btn btn-soon'), soonKey));
-        }
-      }
-      add(p.url, 'btn-dark', 'proj.open', 'proj.soonWeb');
-      add(p.github, 'btn-line', 'proj.githubBtn', 'proj.soonGh');
-    }
-    function renderProjectPage(slug, list) {
-      var p = list.filter(function (x) { return x && x.slug === slug; })[0];
-      if (!p) {
-        document.querySelectorAll('[data-error]').forEach(function (el) { bk(el, 'proj.notFound'); el.hidden = false; });
-        return;
-      }
-      document.title = p.name + ' · The Picture';
-      document.querySelectorAll('[data-project-name]').forEach(function (el) { el.textContent = p.name; });
-      document.querySelectorAll('[data-project-desc]').forEach(function (el) { bi(el, p.desc_th || '', p.desc_en || ''); });
-      document.querySelectorAll('[data-project-tags]').forEach(function (box) {
-        box.textContent = '';
-        (p.types || []).forEach(function (ty) { box.appendChild(labelBi(mk('span', 'tag'), 'type', ty)); });
-        (p.tags || []).forEach(function (tg) { box.appendChild(mk('span', 'tag', tg)); });
-      });
-      document.querySelectorAll('[data-project-hero]').forEach(function (box) {
-        box.textContent = '';
-        if (/\.(png|jpe?g|webp|gif|svg)$/i.test(p.thumb || '')) { var im = mk('img'); im.src = resolveUrl(p.thumb); im.alt = ''; box.appendChild(im); }
-        else box.textContent = p.thumb || p.name.charAt(0).toUpperCase();
-      });
-      document.querySelectorAll('[data-project-links]').forEach(function (box) {
-        projectLinks(box, p, box.getAttribute('data-project-links') === 'soon');
-      });
-    }
-    var projectSlug = root.getAttribute('data-project');
-    if (projectSlug) {
-      loadData('projects').then(function (l) { renderProjectPage(projectSlug, l); }).catch(showError);
-    }
-
     /* ---------- lightbox: any <button data-zoom> that wraps an <img> opens it full screen ---------- */
     /* Buttons that share data-zoom-group (e.g. the certificates) can be paged through: arrows, keys, swipe. */
     var lb = null, lbImg = null, lbCap = null, lbClose = null, lbPrev = null, lbNext = null, lbCount = null, lbLast = null;
@@ -934,7 +717,7 @@
       }
     });
 
-    loadData('site', true).then(function (s) { siteCache = s; renderAbout(s); applySite(s); }, function (e) { if (window.console) console.error(e); }).then(initSlots);
+    loadData('site', true).then(function (s) { siteCache = s; applySite(s); }, function (e) { if (window.console) console.error(e); }).then(initSlots);
 
     /* ---------- article page: category, date, previous/next, same-category list ---------- */
     function navLink(p, cls, key) {
@@ -958,6 +741,7 @@
         TP.covers.mount(coverHost, me.covers, { wide: true, captionEl: coverCap });
       }
 
+      markNav(me.category);                                   /* the menu marks this article's category */
       var catEl = document.querySelector('[data-article-cat]');
       if (catEl) labelBi(catEl, 'cat', me.category);
       var dateEl = document.querySelector('[data-article-date]');
@@ -1000,31 +784,22 @@
       }).catch(function (e) { if (window.console) console.error(e); });
     }
 
-    /* ---------- search (built from the two data files + fixed pages) ---------- */
-    var PAGES = [
-      { kind: 'page', key: 'nav.portfolio', url: 'portfolio.html', words: 'portfolio tcas รางวัล award' },
-      { kind: 'page', key: 'nav.about', url: 'about.html', words: 'about contact ติดต่อ' }
-    ];
-    var index = PAGES.slice();
+    /* ---------- search (built from data/articles.json) ---------- */
+    var index = [];
     var searchFailed = false;
     var refreshSearch = null;
 
     function settle(name) {
       return loadData(name).then(function (v) { return v; }, function (e) { if (window.console) console.error(e); return null; });
     }
-    Promise.all([settle('articles'), settle('projects')]).then(function (res) {
+    settle('articles').then(function (list) {
       var items = [];
-      if (res[0]) publishedPosts(res[0]).forEach(function (p) {
+      if (list) publishedPosts(list).forEach(function (p) {
         items.push({ kind: 'article', th: p.title, en: p.title_en || '', slug: p.slug, hasEn: p.has_en === true,
           words: [p.dek, p.dek_en, p.category, tr('th', 'cat.' + p.category), tr('en', 'cat.' + p.category)].join(' ') });
       });
-      if (res[1]) res[1].forEach(function (p) {
-        if (!p || !p.slug || !p.name) return;
-        items.push({ kind: 'project', th: p.name, en: '', url: 'projects/' + p.slug + '.html',
-          words: [p.desc_th, p.desc_en, (p.types || []).join(' '), (p.tags || []).join(' ')].join(' ') });
-      });
-      index = items.concat(PAGES);
-      searchFailed = !res[0] || !res[1];
+      index = items;
+      searchFailed = !list;
       if (refreshSearch) refreshSearch();
     });
 
