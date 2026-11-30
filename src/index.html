@@ -35,8 +35,8 @@
 <a href="index.html#medicine" data-nav-cat="medicine" data-i18n="cat.medicine">Medicine</a>
 <a href="index.html#biotech" data-nav-cat="biotech" data-i18n="cat.biotech">Biotech</a>
 <a href="index.html#bioinformatics" data-nav-cat="bioinformatics" data-i18n="cat.bioinformatics">Bioinformatics</a>
-<a href="index.html#ai" data-nav-cat="ai" data-i18n="cat.ai">AI &amp; Tech</a>
-<a href="index.html#notes" data-nav-cat="notes" data-i18n="cat.notes">Study Notes</a>
+<a href="index.html#ai" data-nav-cat="ai" data-i18n="cat.ai">AI</a>
+<a href="index.html#tech" data-nav-cat="tech" data-i18n="cat.tech">Tech</a>
 </nav>
 <div class="header-tools">
 <div class="lang-switch" role="group" aria-label="ภาษา" data-i18n-aria="aria.language"><button type="button" data-lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
@@ -68,6 +68,15 @@
 </section>
 
 <main id="main" class="container" style="padding-top: 40px">
+<section class="cat-view" id="cat-view" hidden aria-labelledby="cat-view-h">
+<a class="cat-view-back" href="index.html" data-i18n="catview.back">← บทความทั้งหมด</a>
+<span class="eyebrow" data-i18n="catview.eyebrow">หมวด</span>
+<h1 id="cat-view-h"></h1>
+<p class="cat-view-count"></p>
+<ol class="cv-grid" id="cv-grid"></ol>
+<p class="empty" id="cv-empty" hidden data-i18n="catview.empty">ยังไม่มีบทความในหมวดนี้ ลองดูหมวดอื่นด้านล่าง</p>
+</section>
+
 
 <div class="data-error" data-error hidden role="alert"></div>
 
@@ -90,17 +99,6 @@
 <article class="lead-main" id="lead-main" hidden></article>
 
 <aside class="lead-side" aria-labelledby="latest-h">
-<div class="chip-row chip-row-inline">
-<div class="container" data-filter-group="latest-list" data-hash role="group" aria-label="กรองตามหมวด" data-i18n-aria="aria.filterCategory">
-<button type="button" class="chip" data-filter="all" aria-pressed="true" data-i18n="cat.all">ทั้งหมด</button>
-<button type="button" class="chip" data-filter="medicine" aria-pressed="false">Medicine</button>
-<button type="button" class="chip" data-filter="biotech" aria-pressed="false">Biotech</button>
-<button type="button" class="chip" data-filter="bioinformatics" aria-pressed="false">Bioinformatics</button>
-<button type="button" class="chip" data-filter="ai" aria-pressed="false">AI &amp; Tech</button>
-<button type="button" class="chip" data-filter="notes" aria-pressed="false">Study Notes</button>
-</div>
-</div>
-
 <div class="list-head"><h2 id="latest-h" data-i18n="home.latest">ล่าสุด</h2><a href="#latest-list" style="font-size:14px;color:var(--muted)" data-i18n="home.seeAll">ดูทั้งหมด</a></div>
 <div id="latest-list">
 <ol class="latest" id="latest-ol"></ol>
@@ -112,11 +110,11 @@
 <section class="section" aria-labelledby="cat-h">
 <div class="section-head"><div><span class="eyebrow">Categories</span><h2 id="cat-h" data-i18n="home.categories">อ่านตามหมวด</h2></div></div>
 <div class="cat-grid">
-<button type="button" class="cat-card" data-filter-trigger="latest-list" data-value="medicine"><span class="name">Medicine</span><span class="count"></span></button>
-<button type="button" class="cat-card" data-filter-trigger="latest-list" data-value="biotech"><span class="name">Biotech</span><span class="count"></span></button>
-<button type="button" class="cat-card" data-filter-trigger="latest-list" data-value="bioinformatics"><span class="name">Bioinformatics</span><span class="count"></span></button>
-<button type="button" class="cat-card" data-filter-trigger="latest-list" data-value="ai"><span class="name">AI &amp; Tech</span><span class="count"></span></button>
-<button type="button" class="cat-card" data-filter-trigger="latest-list" data-value="notes"><span class="name">Study Notes</span><span class="count"></span></button>
+<a class="cat-card" href="#medicine" data-value="medicine"><span class="name">Medicine</span><span class="count"></span></a>
+<a class="cat-card" href="#biotech" data-value="biotech"><span class="name">Biotech</span><span class="count"></span></a>
+<a class="cat-card" href="#bioinformatics" data-value="bioinformatics"><span class="name">Bioinformatics</span><span class="count"></span></a>
+<a class="cat-card" href="#ai" data-value="ai"><span class="name">AI</span><span class="count"></span></a>
+<a class="cat-card" href="#tech" data-value="tech"><span class="name">Tech</span><span class="count"></span></a>
 </div>
 </section>
 

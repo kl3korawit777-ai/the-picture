@@ -95,9 +95,9 @@ content:
             - name: bioinformatics
               label: Bioinformatics
             - name: ai
-              label: AI & Tech
-            - name: notes
-              label: Study Notes (สรุปเรียน)
+              label: AI (ปัญญาประดิษฐ์)
+            - name: tech
+              label: Tech (เทคโนโลยี)
       - name: date
         label: วันที่เผยแพร่
         type: date

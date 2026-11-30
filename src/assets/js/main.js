@@ -293,30 +293,20 @@
       });
     });
 
-    /* ---------- category menu: index.html#<category> filters the article list (data-hash above); the menu shows where you are ---------- */
+    /* ---------- categories: index.html#<category> shows only that category's articles (#cat-view, drawn by
+       showCategory() below once data/articles.json is in); the menu marks where you are ---------- */
+    var CATS = ['medicine', 'biotech', 'bioinformatics', 'ai', 'tech'];
     function markNav(cat) {
       document.querySelectorAll('.main-nav [data-nav-cat]').forEach(function (a) {
         if (a.getAttribute('data-nav-cat') === cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
     }
-    var latestFilter = document.querySelector('[data-filter-group="latest-list"]');
-    if (latestFilter) {
-      var navFromHash = function (scroll) {
-        var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-        var known = h && Array.prototype.some.call(latestFilter.querySelectorAll('[data-filter]'), function (b) { return b.getAttribute('data-filter') === h; });
-        markNav(known ? h : 'all');
-        if (known && scroll) {
-          var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          requestAnimationFrame(function () { latestFilter.scrollIntoView({ behavior: slow ? 'auto' : 'smooth', block: 'start' }); });
-        }
-      };
-      navFromHash(true);
-      window.addEventListener('hashchange', function () { navFromHash(true); });
-      latestFilter.addEventListener('click', function (e) {           /* a chip was pressed: follow it in the menu */
-        var b = e.target.closest('[data-filter]');
-        if (b) markNav(b.getAttribute('aria-pressed') === 'true' ? b.getAttribute('data-filter') : 'all');
-      });
+    function hashCat() {
+      var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+      return CATS.indexOf(h) !== -1 ? h : '';
     }
+    var homePosts = null;                          /* set by renderHome() */
+    var homeTitle = document.title;
 
     /* ---------- copy & share ---------- */
     function copyText(text, okMsg) {
@@ -521,6 +511,65 @@
     }
     function titleBi(el, p) { return bi(el, p.title, p.title_en || ''); }
 
+    /* one article card in the category view: cover picture (first real picture), category, title, dek, date, reading time */
+    function coverPicture(p) {
+      var c = (p.covers || []).filter(function (x) { return x && x.type === 'image' && x.src; })[0];
+      if (!c) return null;
+      var img = document.createElement('img'), src = String(c.src).trim();
+      if (/^(https?:)?\/\//i.test(src)) img.src = src;
+      else {
+        var b = base + 'assets/img/covers/' + src.replace(/^.*\//, '').replace(/\.[A-Za-z0-9]+$/, '');
+        img.src = b + '-800.webp';
+        img.srcset = b + '-800.webp 800w, ' + b + '.webp 1600w';
+        img.sizes = '(max-width: 720px) 100vw, 400px';
+      }
+      img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
+      img.style.objectPosition = { top: 'center top', bottom: 'center bottom', left: 'left center', right: 'right center' }[c.focus] || 'center';
+      return img;
+    }
+    function showCategory(toTop) {
+      var view = document.getElementById('cat-view');
+      if (!view) return;
+      var cat = hashCat();
+      root.classList.toggle('is-cat-view', !!cat);
+      view.hidden = !cat;
+      markNav(cat || 'all');
+      if (!cat) { document.title = homeTitle; if (toTop) window.scrollTo(0, 0); return; }
+      labelBi(view.querySelector('#cat-view-h'), 'cat', cat);
+      document.title = { medicine: 'Medicine', biotech: 'Biotech', bioinformatics: 'Bioinformatics', ai: 'AI', tech: 'Tech' }[cat] + ' · The Picture';
+      if (toTop) window.scrollTo(0, 0);
+      if (!homePosts) return;                      /* drawn again when the articles arrive */
+      var list = homePosts.filter(function (p) { return p.category === cat; });
+      var n = list.length;
+      bk(view.querySelector('.cat-view-count'), n === 0 ? 'catview.count.zero' : n === 1 ? 'catview.count.one' : 'catview.count.many', { n: n });
+      var grid = view.querySelector('#cv-grid');
+      grid.textContent = '';
+      list.forEach(function (p) {
+        var li = mk('li', 'cv-card');
+        var a = articleLink(p, 'cv-link');
+        var media = mk('span', 'cv-media');
+        var img = coverPicture(p);
+        if (img) media.appendChild(img); else media.classList.add('is-empty');
+        a.appendChild(media);
+        var body = mk('span', 'cv-body');
+        body.appendChild(labelBi(mk('span', 'kicker'), 'cat', p.category));
+        body.appendChild(titleBi(mk('span', 'cv-title'), p));
+        if (p.dek) body.appendChild(bi(mk('span', 'cv-dek'), p.dek, p.dek_en || ''));
+        var meta = mk('span', 'cv-meta');
+        var when = mk('span');
+        if (dateBi(when, p.date)) meta.appendChild(when);
+        if (p.read_min > 0) meta.appendChild(bk(mk('span'), 'art.readTime', { n: p.read_min }));
+        body.appendChild(meta);
+        a.appendChild(body);
+        li.appendChild(a); grid.appendChild(li);
+      });
+      view.querySelector('#cv-empty').hidden = n > 0;
+    }
+    if (document.getElementById('cat-view')) {
+      showCategory(false);
+      window.addEventListener('hashchange', function () { showCategory(true); });
+    }
+
     function renderHome(posts) {
       var lead = document.getElementById('lead-main');
       var ol = document.getElementById('latest-ol');
@@ -619,6 +668,8 @@
         card.classList.toggle('has-posts', n > 0);
       });
       applySite(siteCache);
+      homePosts = posts;
+      showCategory(false);
     }
 
     if (document.getElementById('latest-list')) {

@@ -32,7 +32,7 @@ SKIP_DIRS = {".git", "node_modules", "img-src", "scripts", "_prototype"}
 PLACEHOLDER = re.compile(r"\[[^\[\]\n]{1,100}\]")
 EXTERNAL = ("http:", "https:", "mailto:", "tel:", "javascript:", "data:", "//")
 # ids created by main.js, so they are not in the HTML
-DYNAMIC_ID = re.compile(r"^(sec-\d+|all|medicine|biotech|bioinformatics|ai|notes)$")   # TOC ids made by JS, and index.html#<category> (the category filter)
+DYNAMIC_ID = re.compile(r"^(sec-\d+|all|medicine|biotech|bioinformatics|ai|tech)$")   # TOC ids made by JS, and index.html#<category> (the category filter)
 
 
 class Page(HTMLParser):
