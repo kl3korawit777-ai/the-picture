@@ -295,7 +295,7 @@
 
     /* ---------- categories: index.html#<category> shows only that category's articles (#cat-view, drawn by
        showCategory() below once data/articles.json is in); the menu marks where you are ---------- */
-    var CATS = ['medicine', 'biotech', 'bioinformatics', 'ai', 'tech'];
+    var CATS = ['medicine', 'biotech', 'bioinformatics', 'tech'];
     function markNav(cat) {
       document.querySelectorAll('.main-nav [data-nav-cat]').forEach(function (a) {
         if (a.getAttribute('data-nav-cat') === cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -536,7 +536,7 @@
       markNav(cat || 'all');
       if (!cat) { document.title = homeTitle; if (toTop) window.scrollTo(0, 0); return; }
       labelBi(view.querySelector('#cat-view-h'), 'cat', cat);
-      document.title = { medicine: 'Medicine', biotech: 'Biotech', bioinformatics: 'Bioinformatics', ai: 'AI', tech: 'Tech' }[cat] + ' · The Picture';
+      document.title = { medicine: 'Medicine', biotech: 'Biotech', bioinformatics: 'Bioinformatics', tech: 'Tech' }[cat] + ' · The Picture';
       if (toTop) window.scrollTo(0, 0);
       if (!homePosts) return;                      /* drawn again when the articles arrive */
       var list = homePosts.filter(function (p) { return p.category === cat; });

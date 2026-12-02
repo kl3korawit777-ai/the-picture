@@ -94,8 +94,6 @@ content:
               label: Biotech (เทคโนโลยีชีวภาพ)
             - name: bioinformatics
               label: Bioinformatics
-            - name: ai
-              label: AI (ปัญญาประดิษฐ์)
             - name: tech
               label: Tech (เทคโนโลยี)
       - name: date

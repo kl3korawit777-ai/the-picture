@@ -38,7 +38,7 @@ _site/                      ผลลัพธ์ build (ห้าม commit)
 
 ### รูปแบบบทความ (`content/articles/<slug>.md`)
 
-front matter: `title`, `dek`, `category` (medicine|biotech|bioinformatics|ai|tech), `date` (ค.ศ. เช่น 2026-11 หรือ 2026-11-09), `status` (draft|published), `featured`, `covers` (`type`: helix|fold|image, `src`, `alt`, `caption`, `credit`), `references` (รายการข้อความ), `title_en`, `dek_en` (ไม่บังคับ) และช่องเสริมที่ไม่บังคับ (ข้อความที่เดิมอยู่ในหน้าอยู่แล้ว) `short_title` (ชื่อใน `<title>`), `lead` (ข้อความใต้หัวเรื่องในหน้าบทความ), `description` (meta/og) ถ้าไม่ใส่ build ใช้ `title`/`dek` แทน และ `pick` (เลข 1–10 ลำดับในแถบ "แนะนำให้อ่าน"; **build ล้มถ้าบทความ published ซ้ำเลขกันหรือเลขอยู่นอก 1–10**; ไม่มีเรื่องไหนใส่ = ฝั่งหน้าแรกใช้เรื่องใหม่สุดเรียงลงมา) กับ `focus` ในแต่ละ cover (`center`|`top`|`bottom`|`left`|`right` ค่าเริ่มต้น `center` = ส่วนของรูปที่เก็บไว้ตอนครอป) ส่วน `read_min` (นาทีอ่าน นับแบบเดียวกับ main.js) build ใส่ลง `data/articles.json` ให้ทุกเรื่อง ห้ามให้ผู้เขียนกรอก ทั้ง `pick`/`focus` ต้องอยู่ใน `.pages.yml`
+front matter: `title`, `dek`, `category` (medicine|biotech|bioinformatics|tech), `date` (ค.ศ. เช่น 2026-11 หรือ 2026-11-09), `status` (draft|published), `featured`, `covers` (`type`: helix|fold|image, `src`, `alt`, `caption`, `credit`), `references` (รายการข้อความ), `title_en`, `dek_en` (ไม่บังคับ) และช่องเสริมที่ไม่บังคับ (ข้อความที่เดิมอยู่ในหน้าอยู่แล้ว) `short_title` (ชื่อใน `<title>`), `lead` (ข้อความใต้หัวเรื่องในหน้าบทความ), `description` (meta/og) ถ้าไม่ใส่ build ใช้ `title`/`dek` แทน และ `pick` (เลข 1–10 ลำดับในแถบ "แนะนำให้อ่าน"; **build ล้มถ้าบทความ published ซ้ำเลขกันหรือเลขอยู่นอก 1–10**; ไม่มีเรื่องไหนใส่ = ฝั่งหน้าแรกใช้เรื่องใหม่สุดเรียงลงมา) กับ `focus` ในแต่ละ cover (`center`|`top`|`bottom`|`left`|`right` ค่าเริ่มต้น `center` = ส่วนของรูปที่เก็บไว้ตอนครอป) ส่วน `read_min` (นาทีอ่าน นับแบบเดียวกับ main.js) build ใส่ลง `data/articles.json` ให้ทุกเรื่อง ห้ามให้ผู้เขียนกรอก ทั้ง `pick`/`focus` ต้องอยู่ใน `.pages.yml`
 
 เนื้อหาเป็น Markdown + คำสั่งย่อ (ห้ามเขียน HTML ในไฟล์ .md):
 - `## หัวข้อ {#id}` / `### หัวข้อ {#id}` หัวข้อพร้อม id (ไม่ใส่ {#id} ให้ build สร้างให้) ตาราง = ตาราง GFM บล็อกอ้างอิง `> ...` = ประโยคเด่น (`.pull`) ย่อหน้าที่มีแค่ `[ ... ]` = ช่องรอข้อมูล (`.todo`)
@@ -101,7 +101,7 @@ front matter: `title`, `dek`, `category` (medicine|biotech|bioinformatics|ai|tec
 - ปุ่มกลับขึ้นบน (`<button class="to-top" hidden data-i18n-aria="aria.toTop">`) ต้องมีในทุกหน้า ใส่ก่อน `<script src=…main.js>`
 - meta แชร์ลิงก์ (og:*, twitter:*) ต้องเขียนใน `<head>` ของแต่ละบทความเพราะ crawler ไม่รัน JS ค่า `[URL เว็บ]` และ path รูปปกเป็นช่องรอข้อมูลจริง ห้ามเดา URL ของเว็บ
 - รูปในบทความต้องมี `alt`, `width`, `height`, `loading="lazy"` (ยกเว้นภาพปก) และ figcaption ที่มีเครดิต ห้ามใส่เครดิตหรือแหล่งที่มาที่ไม่ได้รับมาจากผู้ใช้
-- หมวดบทความ: `medicine`, `biotech`, `bioinformatics`, `ai` (AI), `tech` (Tech เทคโนโลยีทั่วไป แยกจาก AI; เดิมคือ `notes`/Study Notes ซึ่งเลิกใช้แล้ว)
+- หมวดบทความ: `medicine`, `biotech`, `bioinformatics`, `tech` (Tech เทคโนโลยีทั่วไป; เดิมคือ `notes`/Study Notes ซึ่งเลิกใช้แล้ว)
 - การเข้าถึง: ปุ่ม/ลิงก์แตะได้ขนาดอย่างน้อย 44px (ชิปกรองอย่างน้อย 36px ตามที่มีอยู่), ใส่ `aria-label` ให้ปุ่มไอคอน, เคารพ `prefers-reduced-motion`
 - ภาษาในเนื้อหา: ไทยเป็นหลัก ปี พ.ศ. ใช้รูป "2569"
 - เขียน JS แบบ ES5 ที่มีอยู่ (`var`, `function`) ให้สอดคล้องกับ `main.js` เดิม

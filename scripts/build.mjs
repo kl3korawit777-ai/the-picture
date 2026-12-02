@@ -25,7 +25,7 @@ import directives, { esc, parseAttrs } from './markdown-directives.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...a) => path.join(ROOT, ...a);
 const OUT = P('_site');
-const CATEGORIES = ['medicine', 'biotech', 'bioinformatics', 'ai', 'tech'];
+const CATEGORIES = ['medicine', 'biotech', 'bioinformatics', 'tech'];
 const COVER_TYPES = ['helix', 'fold', 'image'];
 const COVER_FOCUS = ['center', 'top', 'bottom', 'left', 'right'];   /* which part of a cover stays in view when it is cropped */
 const PICK_MAX = 10;                                                    /* pick: 1..10, the order of the "recommended" strip */
