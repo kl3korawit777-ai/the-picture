@@ -2,10 +2,20 @@
 title: Organoid อวัยวะเทียมจาก Stem Cell เทคโนโลยีที่ก้าวข้ามขีดจำกัดของการปลูกถ่ายอวัยวะ
 dek: บทความนี้กล่าวถึงเทคโนโลยีATMPที่สามารถทำให้มนุษย์สามารถแก้ไขปัญหาของการปลูกถ่ายอวัยวะแบบเดิมที่ผู้รับบริจาคต้องรอรับอวัยวะเป็นเวลานานและต้องคำนึงถึงความเข้ากันได้ของเซลล์ร่างกาย
 category: medicine
-date: 2026-12
+date: 2026-12-02
 status: published
 featured: false
-covers: []
+covers:
+  - type: image
+    src: /media/covers/organoid-human-intestinal.jpg
+    alt: ภาพถ่ายกล้องจุลทรรศน์ฟลูออเรสเซนต์ของออร์แกนอยด์ลำไส้มนุษย์ทรงกลมบนพื้นสีน้ำเงินเข้ม เซลล์ที่กำลังแบ่งตัวเรืองสีเขียวอมฟ้า มีสเกล 1000 ไมโครเมตรที่มุมขวาล่าง
+    caption: ออร์แกนอยด์ลำไส้มนุษย์ เซลล์ที่กำลังแบ่งตัวเป็นสีเขียว
+    credit: Faith Sawyer / Blutt lab, Baylor College of Medicine (From the Labs, Image of the Month, 20 พฤศจิกายน 2025) https://blogs.bcm.edu/2025/11/20/from-the-labs-image-of-the-month-human-intestinal-organoid/
+  - type: image
+    src: /media/covers/atmp-organoids.jpg
+    alt: ภาพ 3 มิติของออร์แกนอยด์ก้อนกลมสีชมพูหลายก้อนในจานเพาะเลี้ยงเซลล์
+    caption: ภาพจำลองออร์แกนอยด์ในจานเพาะเลี้ยงเซลล์
+    credit: Danaher Life Sciences (lifesciences.danaher.com)
 references:
   - "Lancaster MA, Knoblich JA. Organogenesis in a dish: modeling development and disease using organoid technologies. Science. 2014. https://doi.org/10.1126/science.1247125"
   - "Lancaster MA, Huch M. Disease modelling in human organoids. Disease Models & Mechanisms. 2019. https://doi.org/10.1242/dmm.039347"
