@@ -534,6 +534,7 @@ html.has-lightbox { overflow: hidden; }
 .path:empty { min-height: 280px; }
 .tool-grid:empty { min-height: 64px; }
 .article-head h1:empty { min-height: 1.3em; }
+@media (min-width: 721px) { .article-head h1 { white-space: pre-line; } }   /* a line break written in the title is kept (wide screens only) */
 .article-head .article-dek:empty { min-height: 1.7em; }
 
 /* lightbox paging (pictures that share data-zoom-group, e.g. the certificates) */

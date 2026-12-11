@@ -29,6 +29,7 @@
 .hero-title a { color: var(--hero-ink); }
 .hero-title a:hover { color: var(--hero-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .hero-title a:focus-visible { outline-color: var(--hero-ink); }
+@media (min-width: 721px) { .hero-title { white-space: pre-line; } .hero-copy > .hero-title { max-width: 1040px; } }   /* a line break written in the title is kept */
 .hero .nw { white-space: nowrap; }                    /* a hyphenated word such as "Bio-Tech" is never split across two lines */
 .hero-meta { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 16px; color: var(--hero-ink-2); font-variant-numeric: tabular-nums; }
 .hero-meta .bar { width: 1px; height: 14px; background: var(--hero-ink-2); }
