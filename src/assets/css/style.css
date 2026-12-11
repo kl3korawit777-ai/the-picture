@@ -284,7 +284,7 @@ p { margin: 0; }
 
 .prose { flex: 999 1 560px; max-width: 720px; min-width: 0; font-size: 18px; line-height: 1.85; color: #1F2228; }
 .prose > * + * { margin-top: 16px; }
-.prose h2 { font-size: 28px; line-height: 1.4; color: var(--ink); margin-top: 56px; scroll-margin-top: 100px; }
+.prose h2 { font-size: 26px; line-height: 1.4; color: var(--ink); margin-top: 56px; scroll-margin-top: 100px; }
 .prose h2:first-child { margin-top: 0; }
 .prose h3 { font-size: 21px; color: var(--ink); margin-top: 40px; scroll-margin-top: 100px; }
 .prose .duo { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
