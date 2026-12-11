@@ -1,14 +1,14 @@
 /* The Picture — bit / qubit animation (optional article module). Written in an article as {{qubit}} (build: <div data-qubit></div>).
-   Three views: (1) one bit is 0 or 1, one qubit holds both until it is measured; (2) n qubits and the 2^n bit strings;
-   (3) two entangled qubits: measuring one decides what the other one shows (the example state where the two always agree).
-   It is an illustration of the idea, not a quantum computation, and the box says so.
+   A short story told with coins, one idea per step: (1) an ordinary bit is a coin lying still (0 or 1); (2) a qubit is a spinning
+   coin until it is caught (measured); (3) every extra qubit doubles the possibilities; (4) two entangled coins: catch one and the
+   other one answers (the example state where the two always agree). The coin is a comparison, and the box says so.
    Everything is built here; no visible text is written in this file: labels come from data/i18n.json (qubit.*) through window.TP.
-   Motion: a Pause / Play button; it does not start with prefers-reduced-motion and stops while off screen or in a hidden tab.
-   Behaviour of the look is in assets/css/qubit.css. If this file is missing the article simply has no animation. */
+   Motion: a Pause / Play button; spinning does not start with prefers-reduced-motion (a "?" is shown instead).
+   The look is in assets/css/qubit.css. If this file is missing the article simply has no animation. */
 (function () {
   var TP = window.TP = window.TP || {};
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var TICK = 1100;
+  var STEPS = 4, MAX_COINS = 4;
 
   function mk(tag, cls, text) {
     var e = document.createElement(tag);
@@ -18,159 +18,144 @@
   }
   var updaters = [];
   document.addEventListener('tp:lang', function () { updaters.forEach(function (fn) { fn(); }); });
-  function localised(node, attr, key, vars) {
-    var set = function () { node.setAttribute(attr, TP.tr(TP.lang(), key, vars)); };
+  function localised(node, attr, key) {
+    var set = function () { node.setAttribute(attr, TP.tr(TP.lang(), key)); };
     set(); updaters.push(set);
   }
   function label(tag, cls, key, vars) { return TP.bk(mk(tag, cls), key, vars); }
   function button(cls, key) { var b = label('button', cls, key); b.type = 'button'; return b; }
-  function coin() { return Math.random() < 0.5 ? '0' : '1'; }
-  function bits(i, n) { var s = i.toString(2); while (s.length < n) s = '0' + s; return s; }
+  function toss() { return Math.random() < 0.5 ? '0' : '1'; }
+
+  /* one coin: state '0' | '1' (still) or '' (spinning) */
+  function coin(name) {
+    var box = mk('div', 'qb-coinbox');
+    if (name) box.appendChild(label('span', 'qb-name', name));
+    var c = mk('div', 'qb-coin');
+    c.setAttribute('aria-hidden', 'true');
+    c.appendChild(mk('span', 'qb-f0', '0'));
+    c.appendChild(mk('span', 'qb-f1', '1'));
+    c.appendChild(mk('span', 'qb-fq', '?'));
+    box.appendChild(c);
+    return {
+      el: box,
+      set: function (v) {
+        c.classList.toggle('is-0', v === '0');
+        c.classList.toggle('is-1', v === '1');
+        c.classList.toggle('is-spin', v === '');
+      }
+    };
+  }
 
   function build(host) {
     var root = mk('div', 'qb');
     root.setAttribute('role', 'group');
     localised(root, 'aria-label', 'qubit.label');
-    var playing = !(mq && mq.matches), inView = true, timer = null, view = 0, step = 0;
+    var playing = !(mq && mq.matches), step = 0;
 
-    var bar = mk('div', 'qb-bar');
-    var tabs = [], panels = [];
-    ['qubit.tab.one', 'qubit.tab.many', 'qubit.tab.pair'].forEach(function (key, i) {
-      var t = button('qb-tab', key);
-      t.addEventListener('click', function () { show(i); });
-      tabs.push(t); bar.appendChild(t);
-    });
+    var head = mk('div', 'qb-head');
+    var count = mk('span', 'qb-count');
+    var dots = mk('span', 'qb-dots'); dots.setAttribute('aria-hidden', 'true');
+    for (var d = 0; d < STEPS; d++) dots.appendChild(mk('i'));
     var playBtn = mk('button', 'qb-play'); playBtn.type = 'button';
-    playBtn.addEventListener('click', function () { playing = !playing; sync(); });
-    bar.appendChild(playBtn);
-    root.appendChild(bar);
+    playBtn.addEventListener('click', function () { playing = !playing; motion(); });
+    head.appendChild(count); head.appendChild(dots); head.appendChild(playBtn);
+    root.appendChild(head);
 
-    function card(titleKey, kind) {
-      var c = mk('div', 'qb-card');
-      c.appendChild(label('p', 'qb-name', titleKey));
-      var orb = mk('div', 'qb-orb ' + kind);
-      orb.setAttribute('aria-hidden', 'true');
-      orb.appendChild(mk('span', 'qb-v0', '0'));
-      orb.appendChild(mk('span', 'qb-v1', '1'));
-      c.appendChild(orb);
-      return { el: c, orb: orb };
-    }
-    function value(orb, v) {                       /* v: '0' | '1' | '' (superposed) */
-      orb.classList.toggle('is-0', v === '0');
-      orb.classList.toggle('is-1', v === '1');
-    }
+    var title = mk('p', 'qb-title');
+    var stage = mk('div', 'qb-stage');
+    var text = mk('p', 'qb-text'); text.setAttribute('aria-live', 'polite');
+    var action = mk('button', 'qb-btn'); action.type = 'button';
+    var body = mk('div', 'qb-body');
+    body.appendChild(title); body.appendChild(stage); body.appendChild(text); body.appendChild(action);
+    root.appendChild(body);
+
+    var nav = mk('div', 'qb-nav');
+    var prev = button('qb-prev', 'qubit.prev');
+    var next = mk('button', 'qb-next'); next.type = 'button';
+    prev.addEventListener('click', function () { go(step - 1); });
+    next.addEventListener('click', function () { go(step === STEPS - 1 ? 0 : step + 1); });
+    nav.appendChild(prev); nav.appendChild(next);
+    root.appendChild(nav);
+    root.appendChild(label('p', 'qb-foot', 'qubit.foot'));
+
+    var act = function () {};
+    action.addEventListener('click', function () { act(); });
     function say(el, key, vars) { TP.bk(el, key, vars); }
 
-    /* 1. one bit and one qubit */
-    var p1 = mk('div', 'qb-panel');
-    var row1 = mk('div', 'qb-row');
-    var bit = card('qubit.bit', 'is-bit'), qu = card('qubit.qubit', 'is-qubit');
-    row1.appendChild(bit.el); row1.appendChild(qu.el);
-    p1.appendChild(row1);
-    var measured = '';
-    var act1 = button('qb-btn', 'qubit.measure');
-    var out1 = mk('p', 'qb-note'); out1.setAttribute('aria-live', 'polite');
-    act1.addEventListener('click', function () {
-      measured = measured ? '' : coin();
-      value(qu.orb, measured);
-      say(act1, measured ? 'qubit.again' : 'qubit.measure');
-      say(out1, measured ? 'qubit.one.after' : 'qubit.one.before', { v: measured });
-    });
-    p1.appendChild(act1); p1.appendChild(out1);
-    value(bit.orb, '0'); say(out1, 'qubit.one.before');
-
-    /* 2. n qubits: 2^n strings */
-    var p2 = mk('div', 'qb-panel');
-    var pick = mk('div', 'qb-pick');
-    pick.appendChild(label('span', 'qb-name', 'qubit.count'));
-    var nBtns = [], n = 3, classic, quantum;
-    [1, 2, 3, 4].forEach(function (k) {
-      var b = mk('button', 'qb-n', String(k)); b.type = 'button';
-      b.addEventListener('click', function () { setN(k); });
-      nBtns.push(b); pick.appendChild(b);
-    });
-    p2.appendChild(pick);
-    var total = mk('p', 'qb-total'); total.setAttribute('aria-live', 'polite');
-    p2.appendChild(total);
-    p2.appendChild(label('p', 'qb-name', 'qubit.many.classic'));
-    classic = mk('ul', 'qb-grid is-classic'); p2.appendChild(classic);
-    p2.appendChild(label('p', 'qb-name', 'qubit.many.quantum'));
-    quantum = mk('ul', 'qb-grid is-quantum'); p2.appendChild(quantum);
-    p2.appendChild(label('p', 'qb-note', 'qubit.many.note'));
-    function setN(k) {
-      n = k; step = 0;
-      var count = Math.pow(2, k);
-      classic.textContent = ''; quantum.textContent = '';
-      for (var i = 0; i < count; i++) {
-        classic.appendChild(mk('li', i === 0 ? 'is-on' : '', bits(i, k)));
-        quantum.appendChild(mk('li', '', bits(i, k)));
+    /* each scene fills the stage and says what the button does */
+    var scenes = [
+      function () {                                   /* an ordinary bit */
+        var c = coin(''), v = '0';
+        stage.appendChild(c.el); c.set(v);
+        say(text, 'qubit.s1.text', { v: v }); say(action, 'qubit.s1.btn');
+        act = function () { v = v === '0' ? '1' : '0'; c.set(v); say(text, 'qubit.s1.text', { v: v }); };
+      },
+      function () {                                   /* a qubit */
+        var c = coin(''), v = '';
+        stage.appendChild(c.el); c.set(v);
+        say(text, 'qubit.s2.text'); say(action, 'qubit.s2.btn');
+        act = function () {
+          v = v ? '' : toss(); c.set(v);
+          say(text, v ? 'qubit.s2.after' : 'qubit.s2.text', { v: v });
+          say(action, v ? 'qubit.s2.again' : 'qubit.s2.btn');
+        };
+      },
+      function () {                                   /* more qubits: 2^n */
+        var n = 1;
+        var row = mk('div', 'qb-coins'), list = mk('ul', 'qb-combos');
+        var total = mk('p', 'qb-total');
+        stage.appendChild(row); stage.appendChild(total); stage.appendChild(list);
+        function draw() {
+          var all = Math.pow(2, n), i, s;
+          row.textContent = ''; list.textContent = '';
+          for (i = 0; i < n; i++) { var c = coin(''); c.set(''); row.appendChild(c.el); }
+          for (i = 0; i < all; i++) { s = i.toString(2); while (s.length < n) s = '0' + s; list.appendChild(mk('li', '', s)); }
+          say(total, 'qubit.s3.total', { n: n, total: all });
+          say(action, n < MAX_COINS ? 'qubit.s3.btn' : 'qubit.s3.reset');
+        }
+        say(text, 'qubit.s3.text');
+        act = function () { n = n < MAX_COINS ? n + 1 : 1; draw(); };
+        draw();
+      },
+      function () {                                   /* entanglement */
+        var a = coin('qubit.a'), b = coin('qubit.b'), v = '', wait = null;
+        var row = mk('div', 'qb-pair'), link = mk('span', 'qb-link');
+        link.setAttribute('aria-hidden', 'true');
+        row.appendChild(a.el); row.appendChild(link); row.appendChild(b.el);
+        stage.appendChild(row); a.set(v); b.set(v);
+        say(text, 'qubit.s4.text'); say(action, 'qubit.s4.btn');
+        act = function () {
+          clearTimeout(wait);
+          v = v ? '' : toss();
+          a.set(v); row.classList.toggle('is-caught', !!v);
+          if (v) wait = setTimeout(function () { b.set(v); }, mq && mq.matches ? 0 : 600);     /* B a moment later so the eye can follow */
+          else b.set(v);
+          say(text, v ? 'qubit.s4.after' : 'qubit.s4.text', { v: v });
+          say(action, v ? 'qubit.s2.again' : 'qubit.s4.btn');
+        };
       }
-      nBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i + 1 === k)); });
-      say(total, 'qubit.many.total', { n: k, total: count });
+    ];
+
+    function go(i) {
+      step = Math.max(0, Math.min(STEPS - 1, i));
+      stage.textContent = '';
+      say(count, 'qubit.step', { n: step + 1, total: STEPS });
+      say(title, 'qubit.s' + (step + 1) + '.title');
+      [].forEach.call(dots.children, function (dot, k) { dot.className = k <= step ? 'is-on' : ''; });
+      prev.disabled = step === 0;
+      say(next, step === STEPS - 1 ? 'qubit.restart' : 'qubit.next');
+      scenes[step]();
     }
+    function motion() {
+      root.classList.toggle('is-playing', playing);
+      say(playBtn, playing ? 'qubit.pause' : 'qubit.play');
+    }
+    if (mq && mq.addEventListener) mq.addEventListener('change', function () { playing = !mq.matches; motion(); });
 
-    /* 3. two entangled qubits */
-    var p3 = mk('div', 'qb-panel');
-    var row3 = mk('div', 'qb-row is-pair');
-    var a = card('qubit.a', 'is-qubit'), b = card('qubit.b', 'is-qubit');
-    var link = mk('span', 'qb-link'); link.setAttribute('aria-hidden', 'true');
-    row3.appendChild(a.el); row3.appendChild(link); row3.appendChild(b.el);
-    p3.appendChild(row3);
-    var pairVal = '', history = [];
-    var act3 = button('qb-btn', 'qubit.measureA');
-    var out3 = mk('p', 'qb-note'); out3.setAttribute('aria-live', 'polite');
-    var log = mk('p', 'qb-log');
-    var timeouts = [];
-    act3.addEventListener('click', function () {
-      timeouts.forEach(clearTimeout); timeouts = [];
-      if (pairVal) {                                              /* put both back into superposition */
-        pairVal = ''; value(a.orb, ''); value(b.orb, ''); row3.classList.remove('is-measured');
-        say(act3, 'qubit.measureA'); say(out3, 'qubit.pair.before');
-        return;
-      }
-      pairVal = coin();
-      value(a.orb, pairVal); row3.classList.add('is-measured');
-      timeouts.push(setTimeout(function () { value(b.orb, pairVal); }, mq && mq.matches ? 0 : 450));   /* shown after A only so the eye can follow */
-      history.push(pairVal + pairVal); if (history.length > 8) history.shift();
-      say(log, 'qubit.pair.log', { list: history.join(', ') });
-      say(act3, 'qubit.again'); say(out3, 'qubit.pair.after', { v: pairVal });
-    });
-    p3.appendChild(act3); p3.appendChild(out3); p3.appendChild(log);
-    say(out3, 'qubit.pair.before');
-
-    panels = [p1, p2, p3];
-    panels.forEach(function (p) { root.appendChild(p); });
-    root.appendChild(label('p', 'qb-foot', 'qubit.foot'));
     host.textContent = '';
     host.appendChild(root);
-
-    /* one clock for the moving parts: the ordinary bit flips, and the ordinary computer walks through the strings one at a time */
-    function tick() {
-      step++;
-      if (view === 0) value(bit.orb, step % 2 ? '1' : '0');
-      else if (view === 1) {
-        var items = classic.children;
-        for (var i = 0; i < items.length; i++) items[i].className = i === step % items.length ? 'is-on' : '';
-      }
-    }
-    function sync() {
-      clearInterval(timer); timer = null;
-      var run = playing && inView && !document.hidden;
-      root.classList.toggle('is-playing', run);
-      TP.bk(playBtn, playing ? 'qubit.pause' : 'qubit.play');
-      if (run) timer = setInterval(tick, TICK);
-    }
-    function show(i) {
-      view = i; step = 0;
-      panels.forEach(function (p, k) { p.hidden = k !== i; });
-      tabs.forEach(function (t, k) { t.setAttribute('aria-pressed', String(k === i)); });
-      sync();
-    }
-    document.addEventListener('visibilitychange', sync);
-    if (mq && mq.addEventListener) mq.addEventListener('change', function () { playing = !mq.matches; sync(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; sync(); }).observe(root);
-    setN(3);
-    show(0);
+    motion();
+    go(0);
   }
 
   function start() { document.querySelectorAll('[data-qubit]').forEach(build); }
