@@ -7,15 +7,15 @@ status: published
 featured: false
 covers:
   - type: image
-    src: /media/covers/biocomputing-cl1.jpg
-    alt: ภาพเครื่อง CL1 ของ Cortical Labs ตัวเครื่องทรงยาวสีขาวเขียว มีฝาใสมองเห็นท่อและชิ้นส่วนภายใน
-    caption: เครื่อง CL1 ของ Cortical Labs
-    credit: Miracify (https://miracify.com/cl1-biological-computer/)
+    src: /media/covers/biocomputing-brain-chip.jpg
+    alt: ภาพจำลองสมองเรืองแสงสีฟ้าลอยอยู่เหนือชิปคอมพิวเตอร์ มีเส้นวงจรกระจายออกรอบด้าน
+    caption: ภาพจำลองสมองกับชิปคอมพิวเตอร์
+    credit: BlackJack3D via Getty Images จาก Live Science (https://www.livescience.com/health/neuroscience/in-a-1st-scientists-combine-ai-with-a-minibrain-to-make-hybrid-computer)
   - type: image
-    src: /media/covers/biocomputing-neuroplatform.jpg
-    alt: ภาพถ่ายระยะใกล้ของ organoid สี่ก้อนวางเรียงกันบนแผงขั้วไฟฟ้า มีเส้นสัญญาณลากลงด้านล่าง
-    caption: organoid 4 ก้อนบนแผงขั้วไฟฟ้าของ Neuroplatform
-    credit: FinalSpark (https://finalspark.com/biological-neuroplatform-up-and-running-2/)
+    src: /media/covers/biocomputing-neuron-dish.jpg
+    alt: ภาพจานเพาะเลี้ยงที่มีก้อนเซลล์ประสาทและเส้นใยแผ่บนแผงขั้วไฟฟ้าสีทอง มีมือสวมถุงมือสีน้ำเงินจับอยู่ใต้กล้องจุลทรรศน์
+    caption: ภาพประกอบเซลล์ประสาทบนแผงขั้วไฟฟ้า
+    credit: LinkedIn บทความ Biocomputing ของ Theresa Rothenbücher, PhD (https://www.linkedin.com/pulse/biocomputing-theresa-rothenb%C3%BCcher-phd-szodf)
 references:
   - "Smirnova L. และคณะ (2023). [Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish](https://www.frontiersin.org/journals/science/articles/10.3389/fsci.2023.1017235/full). Frontiers in Science"
   - "Cherry K. M. และ Qian L. (2025). [Supervised learning in DNA neural networks](https://www.nature.com/articles/s41586-025-09479-w). Nature"
