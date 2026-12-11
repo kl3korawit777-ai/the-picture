@@ -5,7 +5,23 @@ category: tech
 date: 2026-12-11
 status: published
 featured: false
-covers: []
+covers:
+  - type: image
+    src: /media/covers/quantum-computer-cryostat.jpg
+    alt: ภาพ 3 มิติของควอนตัมคอมพิวเตอร์ทรงโคมระย้า มีแผ่นโลหะซ้อนกันหลายชั้นและสายสัญญาณสีทองบนพื้นหลังสีน้ำเงิน
+    caption: ภาพจำลองควอนตัมคอมพิวเตอร์
+    credit: Built In (https://builtin.com/hardware/quantum-computing)
+    focus: left
+  - type: image
+    src: /media/covers/quantum-entanglement-pair.jpg
+    alt: ภาพจำลองอนุภาคเรืองแสงสองจุดที่มีวงสนามล้อมรอบ เชื่อมกันบนโครงตาข่ายพื้นหลังสีดำ
+    caption: ภาพจำลองอนุภาคควอนตัมคู่หนึ่ง
+    credit: quad3d-tin.lnwshop.com บทความ การคำนวณเชิงควอนตัม (Quantum Computing)
+  - type: image
+    src: /media/covers/quantum-particle-tunnel.jpg
+    alt: ภาพกราฟิกจุดสีม่วงและฟ้าจำนวนมากเรียงเป็นอุโมงค์บนพื้นหลังสีดำ
+    caption: ภาพกราฟิกประกอบเรื่องการประมวลผลควอนตัม
+    credit: CloudHM (https://blog.cloudhm.co.th/future-of-quantum-computing/)
 references:
   - "Vakili, M. G. และคณะ (2025). Quantum-computing-enhanced algorithm unveils potential KRAS inhibitors. Nature Biotechnology, 43, 1954–1959."
   - "The Quantum Insider (2024). [Moderna, IBM quantum researchers use quantum computers for critical step in RNA-based therapeutic design](https://thequantuminsider.com/2024/06/03/moderna-ibm-quantum-researchers-use-quantum-computers-for-critical-step-in-rna-based-therapeutic-design/)."
