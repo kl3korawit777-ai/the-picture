@@ -5,6 +5,8 @@
      1. copies src/ (files and folders that start with "_" are templates and are skipped)
      2. content/articles/*.md -> articles/<slug>.html (published) or drafts/<slug>.html (draft, noindex),
         using src/articles/_template.html
+     2b. content/articles-en/<slug>.md (English version of a published article) -> articles/en/<slug>.html,
+        using src/articles/en/_template.html
      3. data/articles.json (published only, newest first) + content/data/*.json
      4. media/<folder>/*  -> assets/img/<folder>/<name>.webp (max 1600 px wide) and <name>-800.webp
      5. sitemap.xml, robots.txt
@@ -153,7 +155,7 @@ const glossaryKeys = new Set(glossary.map((g) => g.key));
 /** one picture block. ctx = { slug, published, prefix }.  Empty src = the [ ] placeholder slot. */
 function figureHtml(a, ctx) {
   const alt = (a.alt || '').trim(), cap = (a.caption || '').trim(), credit = (a.credit || '').trim(), src = (a.src || '').trim();
-  const where = `${ctx.slug}.md`;
+  const where = `${ctx.lang === 'en' ? 'articles-en/' : ''}${ctx.slug}.md`;
   let inner;
   if (!src) {
     inner = `<div class="ph">${esc(alt)}</div>`;
@@ -175,7 +177,7 @@ function figureHtml(a, ctx) {
       }
     }
   }
-  const capHtml = cap || credit ? `<figcaption>${esc(cap)}${credit ? `<span class="credit">ภาพ: ${esc(credit)}</span>` : ''}</figcaption>` : '';
+  const capHtml = cap || credit ? `<figcaption>${esc(cap)}${credit ? `<span class="credit">${ctx.lang === 'en' ? 'Image' : 'ภาพ'}: ${esc(credit)}</span>` : ''}</figcaption>` : '';
   return `<figure class="figure">\n${inner}\n${capHtml}\n</figure>\n`;
 }
 
@@ -255,7 +257,8 @@ must(/<meta name="robots" content="noindex">[\s\S]*?(?=<link rel="icon" href="\.
 must(/<h1>\[ชื่อเรื่องเต็ม\]<\/h1>\s*(<!--[\s\S]*?-->\s*)?<p class="article-dek">\[คำโปรย\]<\/p>/, 'the title and dek');
 must(/<article class="prose">[\s\S]*?<section class="refs"[\s\S]*?<\/section>/, 'the article body and references');
 
-const hasEn = (slug) => fs.existsSync(P('src/articles/en', slug + '.html'));
+const EN_DIR = P('content/articles-en');
+const hasEn = (slug) => fs.existsSync(path.join(EN_DIR, slug + '.md'));
 const ogImage = (a) => {
   const c = a.covers.find((x) => x.type === 'image' && String(x.src || '').trim());
   return c && !isUrl(c.src) ? c : null;
@@ -312,6 +315,60 @@ for (const a of articles) {
   write(path.join(OUT, a.published ? 'articles' : 'drafts', a.slug + '.html'), html);
 }
 
+/* ------------------------------------------------------------------ English article pages */
+const templateEn = read(P('src/articles/en/_template.html'));
+const enMust = [/<meta name="robots" content="noindex">[\s\S]*?(?=<link rel="icon" href="\.\.\/\.\.\/favicon\.svg")/, /<h1>\[Full title\]<\/h1>\s*<p class="article-dek">\[Dek\]<\/p>/,
+  /<article class="prose">[\s\S]*?<section class="refs"[\s\S]*?<\/section>/, /<div class="bio">\[Short author bio\]<\/div>/];
+const enPages = [];
+for (const f of (fs.existsSync(EN_DIR) ? fs.readdirSync(EN_DIR) : []).filter((x) => x.endsWith('.md')).sort()) {
+  const slug = f.replace(/\.md$/, ''), label = `content/articles-en/${f}`;
+  const a = articles.find((x) => x.slug === slug);
+  if (!a) { err(`${label}: there is no content/articles/${f} (the English file has the same name as the Thai one)`); continue; }
+  if (!a.published) continue;                                      /* the English page of a draft is not built */
+  let fm;
+  try { fm = matter(read(path.join(EN_DIR, f))); } catch (e) { err(`${label}: front matter is not valid (${e.message})`); continue; }
+  const title = String(a.fm.title_en ?? '').trim(), dek = String(a.fm.dek_en ?? '').trim();
+  if (!title) { err(`content/articles/${f}: has an English version, so it needs title_en`); continue; }
+  const env = { slug, published: true, prefix: '../../', lang: 'en' };
+  const body = md.render(fm.content, env);
+  const list = Array.isArray(fm.data.references) && fm.data.references.length ? fm.data.references.map(String) : a.references;
+  const refs = list.length
+    ? `<section class="refs" aria-labelledby="refs-h">\n<h2 id="refs-h" data-i18n="art.refs">References</h2>\n<ol>${list.map((r) => `<li>${md.renderInline(r, env)}</li>`).join('')}</ol>\n</section>`
+    : '';
+  const url = SITE ? `${SITE}/articles/en/${slug}.html` : '', thUrl = SITE ? `${SITE}/articles/${slug}.html` : '';
+  const desc = String(fm.data.description || dek).trim();
+  const ogPath = (await makeOg(a)) || 'og-default.png';
+  const metas = [
+    `<title>${esc(String(fm.data.short_title || title))} · The Picture</title>`,
+    '<meta name="claude:viewport-fit-sides" content="cover">',
+    desc ? `<meta name="description" content="${esc(desc)}">` : '',
+    SITE ? `<link rel="alternate" hreflang="th" href="${esc(thUrl)}">\n<link rel="alternate" hreflang="en" href="${esc(url)}">\n<link rel="alternate" hreflang="x-default" href="${esc(thUrl)}">` : '',
+    '<meta property="og:type" content="article">',
+    '<meta property="og:site_name" content="The Picture">',
+    '<meta property="og:locale" content="en_US">',
+    `<meta property="og:title" content="${esc(title)}">`,
+    desc ? `<meta property="og:description" content="${esc(desc)}">` : '',
+    url ? `<meta property="og:url" content="${esc(url)}">` : '',
+    SITE ? `<meta property="og:image" content="${esc(`${SITE}/${ogPath}`)}">` : '',
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    desc ? `<meta name="twitter:description" content="${esc(desc)}">` : '',
+    SITE ? `<meta name="twitter:image" content="${esc(`${SITE}/${ogPath}`)}">` : '',
+  ].filter(Boolean).join('\n') + '\n';
+  const embedded = `<script type="application/json" id="tp-article">${JSON.stringify(a.entry).replace(/</g, '\\u003c')}</script>\n`;
+  const clean = templateEn.replace(/<!--[\s\S]*?-->\n?/g, '');
+  if (!enMust.every((re) => re.test(clean))) throw new Error('src/articles/en/_template.html: a part the build fills in is missing');
+  const html = clean
+    .replace('data-slug="[slug]"', `data-slug="${esc(slug)}"`)
+    .replace(enMust[0], () => metas)
+    .replace('</head>', () => embedded + '</head>')
+    .replace(enMust[1], () => `<h1>${esc(title)}</h1>\n<p class="article-dek">${esc(String(fm.data.lead || dek))}</p>`)
+    .replace(enMust[2], () => `<article class="prose">\n\n${body}\n${refs}`)
+    .replace(enMust[3], () => '<div class="bio" data-site="bio"></div>');
+  write(path.join(OUT, 'articles/en', slug + '.html'), html);
+  enPages.push(slug);
+}
+
 /* ------------------------------------------------------------------ articles.json (published, newest first) */
 const published = articles.filter((a) => a.published).sort((x, y) => sortKey(y.date).localeCompare(sortKey(x.date)) || x.slug.localeCompare(y.slug));
 write(path.join(dataOut, 'articles.json'), JSON.stringify(published.map((a) => a.entry), null, 2) + '\n');
@@ -320,6 +377,7 @@ write(path.join(dataOut, 'articles.json'), JSON.stringify(published.map((a) => a
 if (SITE) {
   const pages = [''];                                          /* projects.html, portfolio.html, about.html and projects/ are only redirects to the home page now */
   for (const a of published) pages.push(`articles/${a.slug}.html`);
+  for (const slug of enPages) pages.push(`articles/en/${slug}.html`);
   write(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     pages.map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join('\n') + '\n</urlset>\n');
 }
@@ -341,7 +399,7 @@ if (leftover) warn(`${leftover} page(s) still contain the placeholder [URL เ�
 
 /* ------------------------------------------------------------------ report */
 const n = (x) => x.length;
-console.log(`built _site/: ${n(published)} published article(s), ${n(articles) - n(published)} draft(s), ${media.size} picture(s) (x2 sizes), ${n(dataFiles)} data file(s)`);
+console.log(`built _site/: ${n(published)} published article(s), ${n(enPages)} in English, ${n(articles) - n(published)} draft(s), ${media.size} picture(s) (x2 sizes), ${n(dataFiles)} data file(s)`);
 if (SITE) console.log('site address: ' + SITE);
 warnings.forEach((w) => console.warn('warning: ' + w));
 if (errors.length) {

@@ -2,6 +2,8 @@
 title: ATMP เมื่อยาในอนาคตคือเซลล์ในร⁠่⁠า⁠ง⁠ก⁠า⁠ย ความ⁠หวังใหม่ของการรักษามะเร็ง
 dek: เทคโนโลยีของยาในอนาคตที่เป็นความหวังของการรักษามะเร็งและโรคทางพันธุกรรมที่หาได้ยาก
   ความหมาย ความท้าทาย และโอกาสของประเทศไทย
+title_en: "ATMP: When the Medicines of the Future Are Cells in the Body, a New Hope for Cancer Treatment"
+dek_en: "A technology for future medicines that offers hope for treating cancer and rare genetic diseases: what it means, the challenges, and Thailand’s opportunity"
 category: medicine
 date: 2026-11-16
 status: published
@@ -9,16 +11,22 @@ featured: false
 covers:
   - type: image
     src: /media/covers/atmp-dna-capsule.jpg
+    alt_en: "3D image of a DNA strand inside an opened clear capsule, surrounded by pink cells on a blue background"
+    caption_en: "Illustration of DNA in a capsule, representing the idea of genetic material as medicine"
     alt: ภาพ 3 มิติของสาย DNA ภายในแคปซูลใสที่เปิดออก ล้อมรอบด้วยเซลล์สีชมพูบนพื้นหลังสีฟ้า
     caption: ภาพจำลอง DNA ในแคปซูล แทนแนวคิดยาที่เป็นสารพันธุกรรม
     credit: BioVox (biovox.eu), Belgium leads the way in advancing ATMPs
   - type: image
     src: /media/covers/atmp-car-t-cell.png
+    alt_en: "3D image of a red T cell attached to a blue cancer cell"
+    caption_en: "Illustration of a CAR-T cell (red) binding a cancer cell (blue)"
     alt: ภาพ 3 มิติของเซลล์ T สีแดงที่จับกับเซลล์มะเร็งสีน้ำเงิน
     caption: ภาพจำลองเซลล์ CAR-T (สีแดง) จับกับเซลล์มะเร็ง (สีน้ำเงิน)
     credit: Multiple Myeloma Hub (multiplemyelomahub.com)
   - type: image
     src: /media/covers/atmp-organoids.jpg
+    alt_en: "3D image of several round pink organoids in a cell culture dish"
+    caption_en: "Illustration of organoids in a cell culture dish"
     alt: ภาพ 3 มิติของออร์แกนอยด์ก้อนกลมสีชมพูหลายก้อนในจานเพาะเลี้ยงเซลล์
     caption: ภาพจำลองออร์แกนอยด์ในจานเพาะเลี้ยงเซลล์
     credit: Danaher Life Sciences (lifesciences.danaher.com)

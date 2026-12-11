@@ -1,6 +1,8 @@
 ---
 title: "Quantum Computer\nการ⁠ประมวล⁠ผลข้อมูลระ⁠ดับค⁠ว⁠อ⁠น⁠ตั⁠ม\nกับอนาคตของการ⁠พัฒนา⁠ยาและ Bio-Tech"
 dek: บทความนี้จะกล่าวถึงการพัฒนายาและความก้าวหน้าของ Bio-Tech ในด้านที่มีการใช้งาน Quantum Computer จนไปถึงอนาคตของเทคโนโลยี Quantum Computing ที่เป็นการประมวลผลในระดับควอนตัม
+title_en: "Quantum Computer: Quantum-Level Computing and the Future of Drug Development and Bio-Tech"
+dek_en: "This article looks at drug development and the Bio-Tech advances where quantum computers are being used, and at the future of quantum computing, which processes information at the quantum level"
 category: tech
 date: 2026-12-11
 status: published
@@ -8,17 +10,24 @@ featured: false
 covers:
   - type: image
     src: /media/covers/quantum-computer-cryostat.jpg
+    alt_en: "3D image of a chandelier-shaped quantum computer with stacked metal plates and gold signal cables on a blue background"
+    caption_en: "Illustration of a quantum computer"
     alt: ภาพ 3 มิติของควอนตัมคอมพิวเตอร์ทรงโคมระย้า มีแผ่นโลหะซ้อนกันหลายชั้นและสายสัญญาณสีทองบนพื้นหลังสีน้ำเงิน
     caption: ภาพจำลองควอนตัมคอมพิวเตอร์
     credit: Built In (https://builtin.com/hardware/quantum-computing)
     focus: left
   - type: image
     src: /media/covers/quantum-entanglement-pair.jpg
+    alt_en: "Illustration of two glowing particles surrounded by field rings, linked over a mesh on a black background"
+    caption_en: "Illustration of a pair of quantum particles"
+    credit_en: "quad3d-tin.lnwshop.com, article on Quantum Computing (in Thai)"
     alt: ภาพจำลองอนุภาคเรืองแสงสองจุดที่มีวงสนามล้อมรอบ เชื่อมกันบนโครงตาข่ายพื้นหลังสีดำ
     caption: ภาพจำลองอนุภาคควอนตัมคู่หนึ่ง
     credit: quad3d-tin.lnwshop.com บทความ การคำนวณเชิงควอนตัม (Quantum Computing)
   - type: image
     src: /media/covers/quantum-particle-tunnel.jpg
+    alt_en: "Graphic of many purple and blue dots arranged into a tunnel on a black background"
+    caption_en: "Graphic illustrating quantum computing"
     alt: ภาพกราฟิกจุดสีม่วงและฟ้าจำนวนมากเรียงเป็นอุโมงค์บนพื้นหลังสีดำ
     caption: ภาพกราฟิกประกอบเรื่องการประมวลผลควอนตัม
     credit: CloudHM (https://blog.cloudhm.co.th/future-of-quantum-computing/)

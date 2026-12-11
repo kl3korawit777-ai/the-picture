@@ -1,6 +1,8 @@
 ---
 title: Biocomputing เมื่อเซลล์สมองและ DNA กลายเป็นคอมพิวเตอร์
 dek: คอมพิวเตอร์จากเซลล์สมอง การรวมตัวกันของเซลล์ประสาทสมองกับชิป Semiconductor เพื่อแก้ปัญหาการประมวลผลที่ใช้พลังงานจำนวนมากในอนาคตอันใกล้
+title_en: "Biocomputing: When Brain Cells and DNA Become Computers"
+dek_en: "Computers made from brain cells: neurons combined with semiconductor chips to tackle the heavy energy demands of computing in the near future"
 category: biotech
 date: 2026-12-11
 status: published
@@ -8,11 +10,17 @@ featured: false
 covers:
   - type: image
     src: /media/covers/biocomputing-brain-chip.jpg
+    alt_en: "Illustration of a glowing blue brain floating above a computer chip, with circuit lines spreading in all directions"
+    caption_en: "Illustration of a brain and a computer chip"
+    credit_en: "BlackJack3D via Getty Images, from Live Science (https://www.livescience.com/health/neuroscience/in-a-1st-scientists-combine-ai-with-a-minibrain-to-make-hybrid-computer)"
     alt: ภาพจำลองสมองเรืองแสงสีฟ้าลอยอยู่เหนือชิปคอมพิวเตอร์ มีเส้นวงจรกระจายออกรอบด้าน
     caption: ภาพจำลองสมองกับชิปคอมพิวเตอร์
     credit: BlackJack3D via Getty Images จาก Live Science (https://www.livescience.com/health/neuroscience/in-a-1st-scientists-combine-ai-with-a-minibrain-to-make-hybrid-computer)
   - type: image
     src: /media/covers/biocomputing-neuron-dish.jpg
+    alt_en: "A culture dish with a cluster of neurons and fibres spreading over a gold electrode array, held by a blue-gloved hand under a microscope"
+    caption_en: "Illustration of neurons on an electrode array"
+    credit_en: "LinkedIn article Biocomputing by Theresa Rothenbücher, PhD (https://www.linkedin.com/pulse/biocomputing-theresa-rothenb%C3%BCcher-phd-szodf)"
     alt: ภาพจานเพาะเลี้ยงที่มีก้อนเซลล์ประสาทและเส้นใยแผ่บนแผงขั้วไฟฟ้าสีทอง มีมือสวมถุงมือสีน้ำเงินจับอยู่ใต้กล้องจุลทรรศน์
     caption: ภาพประกอบเซลล์ประสาทบนแผงขั้วไฟฟ้า
     credit: LinkedIn บทความ Biocomputing ของ Theresa Rothenbücher, PhD (https://www.linkedin.com/pulse/biocomputing-theresa-rothenb%C3%BCcher-phd-szodf)

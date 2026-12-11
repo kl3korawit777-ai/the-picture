@@ -2,19 +2,19 @@
   "steps": [
     {
       "step": "Cas9 จับกับ gRNA แล้วสแกนหา DNA ที่มี PAM",
-      "step_en": "",
+      "step_en": "Cas9 binds to the gRNA and scans for DNA with a PAM",
       "caption": "Cas9 พา gRNA เลื่อนไปตามสาย DNA จนพบ PAM และลำดับเบสที่จับคู่กับ gRNA ได้",
-      "caption_en": ""
+      "caption_en": "Cas9 carries the gRNA along the DNA until it finds a PAM and a sequence that can pair with the gRNA"
     },
     {
       "step": "เมื่อพบ PAM และลำดับเป้าหมายจับคู่กับ gRNA Cas9 จะตัด DNA สายคู่ให้ขาดที่ตำแหน่งใกล้ PAM",
-      "step_en": "",
+      "step_en": "When a PAM is found and the target sequence pairs with the gRNA, Cas9 cuts both DNA strands near the PAM",
       "caption": "Cas9 ตัด DNA ทั้งสองสายให้ขาดที่ตำแหน่งใกล้ PAM",
-      "caption_en": ""
+      "caption_en": "Cas9 cuts both DNA strands near the PAM"
     },
     {
       "step": "เซลล์ซ่อมแซมรอยขาดด้วยวิธี NHEJ หรือ HDR",
-      "step_en": "",
+      "step_en": "The cell repairs the break by NHEJ or HDR",
       "caption": "",
       "caption_en": ""
     }
@@ -23,16 +23,16 @@
     "nhej": {
       "label": "NHEJ (non-homologous end joining)",
       "desc": "ต่อปลายที่ขาดเข้าด้วยกันโดยตรง ไม่ต้องมีแม่แบบ และมักเกิดการเพิ่มหรือลดเบสเล็กน้อย",
-      "desc_en": "",
+      "desc_en": "Joins the broken ends directly without a template, often adding or removing a few bases",
       "caption": "NHEJ: เซลล์ต่อปลายที่ขาดเข้าด้วยกันโดยตรง ไม่ต้องมีแม่แบบ มักเกิดการเพิ่มหรือลดเบสเล็กน้อย",
-      "caption_en": ""
+      "caption_en": "NHEJ: the cell joins the broken ends directly without a template, often adding or removing a few bases"
     },
     "hdr": {
       "label": "HDR (homology-directed repair)",
       "desc": "ซ่อมโดยใช้ DNA แม่แบบที่ใส่เข้าไปแทนที่",
-      "desc_en": "",
+      "desc_en": "Repairs using a supplied DNA template",
       "caption": "HDR: เซลล์ใช้ DNA แม่แบบที่ใส่เข้าไป ซ่อมรอยตัดให้เป็นลำดับเบสใหม่ตามแม่แบบ",
-      "caption_en": ""
+      "caption_en": "HDR: the cell uses the supplied DNA template to repair the cut with a new sequence that follows the template"
     }
   }
 }

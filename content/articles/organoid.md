@@ -1,6 +1,8 @@
 ---
 title: Organoid อวัยวะเทียมจาก Stem Cell เทคโนโลยีที่ก้าวข้ามขีดจำกัดของการปลูก⁠ถ่ายอวัยวะ
 dek: บทความนี้กล่าวถึงเทคโนโลยีATMPที่สามารถทำให้มนุษย์สามารถแก้ไขปัญหาของการปลูกถ่ายอวัยวะแบบเดิมที่ผู้รับบริจาคต้องรอรับอวัยวะเป็นเวลานานและต้องคำนึงถึงความเข้ากันได้ของเซลล์ร่างกาย
+title_en: "Organoids: Artificial Organs from Stem Cells, a Technology That Goes Beyond the Limits of Organ Transplantation"
+dek_en: "This article looks at an ATMP technology that could solve the problems of conventional organ transplantation, where recipients wait a long time for a donated organ and cell compatibility must be considered"
 category: medicine
 date: 2026-12-02
 status: published
@@ -8,11 +10,16 @@ featured: false
 covers:
   - type: image
     src: /media/covers/organoid-human-intestinal.jpg
+    alt_en: "Fluorescence micrograph of a round human intestinal organoid on a dark blue background, with dividing cells glowing blue-green and a 1000 micrometre scale bar at the bottom right"
+    caption_en: "A human intestinal organoid, with dividing cells in green"
+    credit_en: "Faith Sawyer / Blutt lab, Baylor College of Medicine (From the Labs, Image of the Month, 20 November 2025) https://blogs.bcm.edu/2025/11/20/from-the-labs-image-of-the-month-human-intestinal-organoid/"
     alt: ภาพถ่ายกล้องจุลทรรศน์ฟลูออเรสเซนต์ของออร์แกนอยด์ลำไส้มนุษย์ทรงกลมบนพื้นสีน้ำเงินเข้ม เซลล์ที่กำลังแบ่งตัวเรืองสีเขียวอมฟ้า มีสเกล 1000 ไมโครเมตรที่มุมขวาล่าง
     caption: ออร์แกนอยด์ลำไส้มนุษย์ เซลล์ที่กำลังแบ่งตัวเป็นสีเขียว
     credit: Faith Sawyer / Blutt lab, Baylor College of Medicine (From the Labs, Image of the Month, 20 พฤศจิกายน 2025) https://blogs.bcm.edu/2025/11/20/from-the-labs-image-of-the-month-human-intestinal-organoid/
   - type: image
     src: /media/covers/atmp-organoids.jpg
+    alt_en: "3D image of several round pink organoids in a cell culture dish"
+    caption_en: "Illustration of organoids in a cell culture dish"
     alt: ภาพ 3 มิติของออร์แกนอยด์ก้อนกลมสีชมพูหลายก้อนในจานเพาะเลี้ยงเซลล์
     caption: ภาพจำลองออร์แกนอยด์ในจานเพาะเลี้ยงเซลล์
     credit: Danaher Life Sciences (lifesciences.danaher.com)

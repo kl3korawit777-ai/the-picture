@@ -142,14 +142,24 @@
         el.textContent = el.getAttribute(useEn ? 'data-en' : 'data-th');
         tagLang(el, useEn ? 'en' : 'th');
       });
-      /* the "Thai only" bar is for Thai files read in English; English files need no bar */
-      var notice = document.querySelector('.en-notice');
-      if (notice) notice.hidden = current !== 'en' || pageLang === 'en';
+      showNotice();
       updateArticleLinks();
       applySite(siteCache);
       renderDate();
       document.dispatchEvent(new CustomEvent('tp:lang', { detail: current }));   /* modules refresh attributes such as alt and aria-label */
     }
+
+    /* the "Thai only" bar is for Thai files read in English; English files need no bar.
+       Pages that are not an article show it only while some published article has no English version. */
+    var thaiOnly = false;
+    function showNotice() {
+      var notice = document.querySelector('.en-notice');
+      if (notice) notice.hidden = current !== 'en' || pageLang === 'en' || (!articleSlug && !thaiOnly);
+    }
+    if (!articleSlug) loadData('articles').then(function (l) {
+      thaiOnly = publishedPosts(l).some(function (p) { return p.has_en !== true; });
+      showNotice();
+    }).catch(function () {});
 
     /* The TH/EN buttons. On an article page the choice also decides which file is shown. */
     function switchLang(lang) {

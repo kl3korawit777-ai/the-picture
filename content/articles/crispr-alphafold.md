@@ -2,6 +2,8 @@
 title: CRISPR และ AlphaFold เทคโนโลยีที่สามารถปฏิวัติวงการ Bio-Tech และการแพทย์
 dek: หลักการทำงาน การนำไปใช้ และข้อจำกัดของเครื่องมือตัดแต่งยีนกับ AI
   ทำนายโครงสร้างโปรตีน สองผลงานที่ได้รับรางวัลโนเบลสาขาเคมี
+title_en: "CRISPR and AlphaFold: Technologies That Could Revolutionize Bio-Tech and Medicine"
+dek_en: "How they work, what they are used for and where their limits lie: a gene editing tool and an AI that predicts protein structures, two achievements honoured with the Nobel Prize in Chemistry"
 category: biotech
 date: 2026-11-11
 status: published

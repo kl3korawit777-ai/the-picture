@@ -4,27 +4,27 @@
     "term": "Human Genome Project",
     "term_en": "",
     "definition": "โครงการนานาชาติที่ถอดรหัสลำดับเบสในจีโนมมนุษย์ ดำเนินการระหว่างปี ค.ศ. 1990 ถึง 2003",
-    "definition_en": ""
+    "definition_en": "An international project that sequenced the bases of the human genome, carried out from 1990 to 2003"
   },
   {
     "key": "grna",
     "term": "guide RNA (gRNA)",
     "term_en": "",
     "definition": "RNA สายสั้นที่ออกแบบให้ลำดับเบสตรงกับ DNA เป้าหมาย ทำหน้าที่นำ Cas9 ไปยังตำแหน่งที่ต้องการ",
-    "definition_en": ""
+    "definition_en": "A short RNA designed so that its base sequence matches the target DNA; it guides Cas9 to the chosen position"
   },
   {
     "key": "pam",
     "term": "PAM",
     "term_en": "",
     "definition": "ลำดับเบสสั้น ๆ ถัดจากตำแหน่งเป้าหมาย ที่ Cas9 ต้องพบก่อนจึงจะตัด สำหรับ Cas9 ที่ใช้กันทั่วไปคือลำดับ NGG",
-    "definition_en": ""
+    "definition_en": "A short base sequence next to the target site that Cas9 must find before it will cut. For the commonly used Cas9 it is the sequence NGG"
   },
   {
     "key": "offtarget",
     "term": "off-target",
     "term_en": "",
     "definition": "การที่ Cas9 ตัด DNA ผิดตำแหน่ง เพราะลำดับเบสตรงนั้นคล้ายกับเป้าหมาย",
-    "definition_en": ""
+    "definition_en": "Cas9 cutting DNA in the wrong place because the sequence there resembles the target"
   }
 ]

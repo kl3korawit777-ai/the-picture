@@ -177,6 +177,18 @@ content:
                 type: string
                 required: true
                 description: "ใครเป็นเจ้าของ/มาจากไหน เช่น 'ภาพ: กรวิชญ์ บัวดำ' หรือชื่อผู้สร้างและสัญญาอนุญาต (บังคับ)"
+              - name: alt_en
+                label: คำอธิบายรูป (อังกฤษ)
+                type: string
+                description: "ไม่บังคับ ใช้ตอนผู้อ่านเลือก EN"
+              - name: caption_en
+                label: คำบรรยาย (อังกฤษ)
+                type: string
+                description: "ไม่บังคับ ข้อความใต้ภาพตอนเลือก EN"
+              - name: credit_en
+                label: เครดิต (อังกฤษ)
+                type: string
+                description: "ไม่บังคับ ใส่เมื่อเครดิตมีข้อความภาษาไทย"
               - name: focus
                 label: ส่วนของรูปที่ต้องให้เห็น
                 type: select
@@ -242,6 +254,42 @@ content:
   # ---------------------------------------------------------------- กิจกรรม
 
   # ---------------------------------------------------------------- รางวัล
+
+  # ---------------------------------------------------------------- บทความฉบับภาษาอังกฤษ
+  - name: articles-en
+    label: บทความ (ภาษาอังกฤษ)
+    type: collection
+    path: content/articles-en
+    format: yaml-frontmatter
+    subfolders: false
+    filename:
+      template: "{primary}.md"
+      field: create
+    description: "ฉบับอังกฤษของบทความ ชื่อไฟล์ต้องตรงกับบทความไทย ชื่อเรื่องและคำโปรยอังกฤษกรอกที่บทความไทย (ชื่อเรื่อง/คำโปรย อังกฤษ)"
+    fields:
+      - name: references
+        label: แหล่งอ้างอิง
+        type: string
+        list: true
+        description: "ไม่บังคับ ถ้าเว้นว่างใช้รายการของฉบับไทย"
+      - name: short_title
+        label: ชื่อสั้น (แท็บเบราว์เซอร์)
+        type: string
+        description: "ไม่บังคับ"
+      - name: lead
+        label: ข้อความใต้ชื่อเรื่อง
+        type: text
+        description: "ไม่บังคับ ถ้าเว้นว่างใช้คำโปรยอังกฤษ"
+      - name: description
+        label: คำอธิบายสำหรับแชร์ลิงก์
+        type: text
+        description: "ไม่บังคับ"
+      - name: body
+        label: เนื้อหา
+        type: code
+        description: "Markdown และคำสั่งย่อแบบเดียวกับบทความไทย"
+        options:
+          format: markdown
 
   # ---------------------------------------------------------------- คำศัพท์
   - name: glossary
