@@ -2,6 +2,7 @@
 
      [[key|text]]                       a glossary word: <button class="term" data-term="key">  (the key must exist in content/data/glossary.json)
      {{mech}}                           the CRISPR-Cas9 mechanism diagram: <div data-mech>
+     {{qubit}}                          the bit / qubit animation: <div data-qubit>
      {{figure src="" alt="" caption="" credit=""}}   a <figure> (srcset, width/height, lazy, caption, credit): built by options.figure
      {{duo}} **label** text --- **label** text {{/duo}}   two side-by-side boxes, the sides separated by a line with ---
      | a | b |  (a Markdown table)      wrapped in .table-wrap so it scrolls sideways on a phone
@@ -47,6 +48,11 @@ export default function directives(md, options) {
       state.push('html_block', '', 0).content = '<div data-mech></div>\n';
       state.line = startLine + 1; return true;
     }
+    if (name === 'qubit') {
+      if (silent) return true;
+      state.push('html_block', '', 0).content = '<div data-qubit></div>\n';
+      state.line = startLine + 1; return true;
+    }
     if (name === 'figure') {
       if (silent) return true;
       state.push('html_block', '', 0).content = figure(parseAttrs(rest), env);
@@ -73,7 +79,7 @@ export default function directives(md, options) {
       state.push('html_block', '', 0).content = `<div class="duo">\n${html}\n</div>\n`;
       state.line = close + 1; return true;
     }
-    fatal(env, `unknown command {{${name}}} (use mech, figure, duo)`);
+    fatal(env, `unknown command {{${name}}} (use mech, qubit, figure, duo)`);
     return false;
   });
 

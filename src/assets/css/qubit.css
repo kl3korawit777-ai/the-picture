@@ -1,0 +1,68 @@
+/* The Picture — bit / qubit animation. Behaviour: assets/js/qubit.js (builds everything inside <div data-qubit>).
+   Colours come from tokens in style.css :root. Everything that moves is limited to @media (prefers-reduced-motion: no-preference)
+   and only runs while the box has .is-playing. */
+
+[data-qubit]:empty { min-height: 480px; }                      /* room for the box until it is built */
+.prose .qb { margin-top: 24px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; font-size: 16px; line-height: 1.6; }
+.qb p { margin: 0; }
+.qb-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+.qb-tab, .qb-play, .qb-btn, .qb-n { font: inherit; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); border-radius: 999px; cursor: pointer; min-height: 44px; padding: 6px 16px; }
+.qb-tab[aria-pressed="true"], .qb-n[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.qb-play { margin-left: auto; color: var(--muted); }
+.qb-panel { background: var(--tint); padding: 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.qb-panel[hidden] { display: none; }
+.qb-btn { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 8px 24px; }
+.qb-name { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.qb-note { max-width: 520px; color: var(--ink-2); }
+.qb-log { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qb-log:empty { display: none; }
+.qb-foot { font-size: 13px; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--line); text-align: center; }
+
+/* the two (or three) circles */
+.qb-row { display: flex; justify-content: center; align-items: flex-end; gap: 48px; width: 100%; }
+.qb-card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.qb-orb { position: relative; width: 112px; height: 112px; border-radius: 999px; border: 3px solid var(--accent); background: var(--bg); font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 1; }
+.qb-orb span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.qb-orb.is-bit { border-radius: 18px; border-color: var(--ink); }
+.qb-orb.is-bit .qb-v1 { opacity: 0; }
+.qb-orb.is-qubit { box-shadow: 0 0 0 8px var(--accent-soft); }
+.qb-orb.is-qubit .qb-v0 { color: var(--accent); transform: translate(-145%, -50%); }    /* superposed: both values at once, "0 + 1" */
+.qb-orb.is-qubit .qb-v1 { color: var(--amber-ink); transform: translate(45%, -50%); }
+.qb-orb.is-0 .qb-v0, .qb-orb.is-1 .qb-v1 { opacity: 1; color: var(--ink); transform: translate(-50%, -50%); }
+.qb-orb.is-0 .qb-v1, .qb-orb.is-1 .qb-v0 { opacity: 0; }
+.qb-orb.is-qubit.is-0, .qb-orb.is-qubit.is-1 { box-shadow: none; border-color: var(--ink); }
+.qb-orb.is-qubit:not(.is-0):not(.is-1)::after { content: "+"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); font-size: .55em; color: var(--muted); }
+
+/* the link between the entangled pair */
+.qb-row.is-pair { align-items: center; gap: 0; }
+.qb-link { flex: 1 1 24px; max-width: 220px; min-width: 16px; height: 0; border-top: 4px dashed var(--accent); margin: 24px 12px 0; }
+.qb-row.is-measured .qb-link { border-top-style: solid; border-top-color: var(--ink); }
+
+/* n qubits */
+.qb-pick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.qb-n { min-width: 44px; padding: 6px 12px; }
+.qb-total { font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); }
+.prose .qb-grid { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.prose .qb-grid li { margin: 0; padding: 8px 2px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+.prose .qb-grid.is-classic li.is-on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+.prose .qb-grid.is-quantum li { border-color: var(--accent); background: var(--target-fill); color: var(--ink); font-weight: 600; }
+
+@media (max-width: 480px) {
+  .qb-row { gap: 20px; }
+  .qb-orb { width: 92px; height: 92px; font-size: 36px; }
+  .qb-play { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qb-orb span { transition: opacity .35s, transform .35s; }
+  .qb-orb { transition: box-shadow .35s, border-color .35s; }
+  .qb.is-playing .qb-orb.is-qubit:not(.is-0):not(.is-1) { animation: tp-qb-halo 1.8s ease-in-out infinite; }
+  .qb.is-playing .qb-orb.is-qubit:not(.is-0):not(.is-1) .qb-v0 { animation: tp-qb-fade 1.8s ease-in-out infinite; }
+  .qb.is-playing .qb-orb.is-qubit:not(.is-0):not(.is-1) .qb-v1 { animation: tp-qb-fade 1.8s ease-in-out -.9s infinite; }
+  .qb.is-playing .qb-grid.is-quantum li { animation: tp-qb-fade 1.8s ease-in-out infinite; }
+  .qb.is-playing .qb-row.is-pair:not(.is-measured) .qb-link { animation: tp-qb-fade 1.8s ease-in-out infinite; }
+  @keyframes tp-qb-fade { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @keyframes tp-qb-halo { 0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); } 50% { box-shadow: 0 0 0 14px var(--accent-soft); } }
+}
+
+@media print { .qb-bar, .qb-btn { display: none; } }
