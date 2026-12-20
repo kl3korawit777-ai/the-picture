@@ -4,7 +4,7 @@ dek: หลักการทำงาน การนำไปใช้ แล�
   ทำนายโครงสร้างโปรตีน สองผลงานที่ได้รับรางวัลโนเบลสาขาเคมี
 title_en: "CRISPR and AlphaFold: Technologies That Could Revolutionize Bio-Tech and Medicine"
 dek_en: "How they work, what they are used for and where their limits lie: a gene editing tool and an AI that predicts protein structures, two achievements honoured with the Nobel Prize in Chemistry"
-category: biotech
+category: bioinformatics
 date: 2026-11-11
 status: published
 featured: true
